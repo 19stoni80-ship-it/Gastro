@@ -17,6 +17,9 @@ WordPress-Vorlage für Restaurants aller Art (Pizzeria, Asia, Taverne, Gasthaus,
 
 Live: **https://gastro.tonisteiner.com** (für Suchmaschinen gesperrt)
 
+Vorschau der neuen, einfachen Verwaltung für Wirte (Handy, nur zum Ausprobieren):
+**https://gastro.tonisteiner.com/wp-content/themes/gastro-vorlage/vorschau/verwaltung.html**
+
 So läuft ein Deploy:
 1. Push auf `main`, der `theme/`, `plugin/`, `php/` oder `compose.yml` ändert.
 2. GitHub Actions packt diese Ordner und schickt sie per SSH an den Server (194.164.203.140).
