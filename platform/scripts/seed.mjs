@@ -28,9 +28,14 @@ try {
     const { rows: [rest] } = await db.query(
       `INSERT INTO restaurants (slug, name, style, settings) VALUES ('bella-vista', 'Pizzeria Bella Vista', 'pizzeria', $1) RETURNING id`,
       [JSON.stringify({
-        kind: 'Pizzeria · Holzofen',
+        kind: 'Pizzeria · Holzofen', kind_en: 'Pizzeria · Wood-fired oven',
         tagline: 'Neapolitanische Pizza aus dem Holzofen, hausgemachte Pasta und italienische Weine.',
+        tagline_en: 'Neapolitan pizza from the wood-fired oven, homemade pasta and Italian wines.',
+        about: 'Seit 1998 backen wir unsere Pizza im Holzofen, mit Teig, der 48 Stunden reift.\n\nFamilie Rossi freut sich auf Ihren Besuch.',
+        about_en: 'Since 1998 we have been baking our pizza in a wood-fired oven, with dough that rests for 48 hours.\n\nThe Rossi family looks forward to your visit.',
         street: 'Musterstraße 1', city: '1010 Wien', phone: '+43 1 000 00 00', email: 'info@example.com',
+        delivery: true, delivery_fee_cents: 250, min_order_cents: 1500,
+        delivery_area: 'Wir liefern im 1. und 7. Bezirk.', delivery_area_en: 'We deliver to districts 1 and 7.',
       })],
     );
     const menu = {
@@ -42,7 +47,8 @@ try {
     let cpos = 0;
     for (const [cat, dishes] of Object.entries(menu)) {
       const { rows: [c] } = await db.query(
-        'INSERT INTO menu_categories (restaurant_id, name, position) VALUES ($1, $2, $3) RETURNING id', [rest.id, cat, cpos++]);
+        'INSERT INTO menu_categories (restaurant_id, name, name_en, position) VALUES ($1, $2, $3, $4) RETURNING id',
+        [rest.id, cat, { Vorspeisen: 'Starters' }[cat] ?? null, cpos++]);
       let dpos = 0;
       for (const [name, desc, all, price, flags] of dishes) {
         await db.query(

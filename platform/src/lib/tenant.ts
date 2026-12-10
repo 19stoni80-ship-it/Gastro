@@ -2,12 +2,31 @@ import 'server-only';
 import { headers } from 'next/headers';
 import { one } from './db';
 
+/** Frei einstellbare Angaben eines Restaurants (Spalte restaurants.settings). Felder mit _en sind die englische Fassung. */
+export type Settings = {
+  kind?: string; kind_en?: string;
+  tagline?: string; tagline_en?: string;
+  about?: string; about_en?: string;
+  street?: string; city?: string; phone?: string; email?: string;
+  hours_note?: string; hours_note_en?: string;
+  hero_photo?: string;
+  reservations?: boolean;      // Tischreservierung anbieten (Standard: ja)
+  max_guests?: number;         // größte Gruppe online (Standard: 10)
+  ordering?: boolean;          // Online-Bestellung anbieten (Standard: ja)
+  delivery?: boolean;          // auch Lieferung (Standard: nein, nur Abholung)
+  delivery_fee_cents?: number;
+  min_order_cents?: number;    // Mindestbestellwert für Lieferung
+  delivery_area?: string; delivery_area_en?: string;
+  card_payment?: boolean;      // Kartenzahlung vor Ort möglich (Standard: ja)
+  english?: boolean;           // englische Seite anbieten (Standard: ja)
+};
+
 export type Restaurant = {
   id: string;
   slug: string;
   name: string;
   style: string;
-  settings: Record<string, string>;
+  settings: Settings;
   closed_on: string | null;
 };
 
