@@ -17,7 +17,7 @@ COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 COPY --from=build /app/migrations ./migrations
 COPY --from=build /app/scripts ./scripts
-RUN mkdir -p /app/uploads && chown node:node /app/uploads
+RUN mkdir -p /app/uploads /app/mail-outbox && chown node:node /app/uploads /app/mail-outbox
 ENV UPLOAD_DIR=/app/uploads
 USER node
 EXPOSE 3000

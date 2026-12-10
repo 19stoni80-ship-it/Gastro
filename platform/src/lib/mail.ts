@@ -21,17 +21,26 @@ function getTransport() {
   return transport;
 }
 
-/** Schickt eine E-Mail. Ohne SMTP-Einstellungen wird sie als Datei in ./mail-outbox abgelegt (nur zum Testen). */
-export async function sendMail(mail: Mail) {
+/**
+ * Schickt eine E-Mail. Ohne SMTP-Einstellungen wird sie als Datei in ./mail-outbox abgelegt (nur zum Testen).
+ * Wirft nie: Eine Mail, die nicht rausgeht, darf eine Bestellung oder Reservierung nicht scheitern lassen.
+ */
+export async function sendMail(mail: Mail): Promise<boolean> {
   const t = getTransport();
   const from = process.env.MAIL_FROM || 'Gastro-Plattform <noreply@example.com>';
-  if (t) {
-    await t.sendMail({ from, ...mail });
-    return;
+  try {
+    if (t) {
+      await t.sendMail({ from, ...mail });
+      return true;
+    }
+    const dir = path.join(process.cwd(), 'mail-outbox');
+    await fs.mkdir(dir, { recursive: true });
+    const file = path.join(dir, `${Date.now()}-${mail.to.replace(/[^a-z0-9@.]/gi, '_')}.txt`);
+    await fs.writeFile(file, `From: ${from}\nTo: ${mail.to}\nSubject: ${mail.subject}\n\n${mail.text}\n`);
+    console.log(`[mail] ${mail.to}: ${mail.subject} (gespeichert in ${file})`);
+    return true;
+  } catch (e) {
+    console.error(`[mail] konnte nicht an ${mail.to} senden: ${mail.subject}`, e);
+    return false;
   }
-  const dir = path.join(process.cwd(), 'mail-outbox');
-  await fs.mkdir(dir, { recursive: true });
-  const file = path.join(dir, `${Date.now()}-${mail.to.replace(/[^a-z0-9@.]/gi, '_')}.txt`);
-  await fs.writeFile(file, `From: ${from}\nTo: ${mail.to}\nSubject: ${mail.subject}\n\n${mail.text}\n`);
-  console.log(`[mail] ${mail.to}: ${mail.subject} (gespeichert in ${file})`);
 }
