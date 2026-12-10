@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { restaurantForRequest } from '@/lib/tenant';
 import { TEXT, styleVars, groupedHours, isOpenAt, loadSite, mediaUrl, pick, viennaNow, windowsFor, type Lang } from '@/lib/site';
 import { CartBar, CartProvider, MenuSection, OrderSection } from './MenuAndOrder';
-import { sectionOrder, type CustomSection, type SectionKey } from '@/lib/sections';
+import { LAYOUTS, sectionOrder, type CustomSection, type SectionKey } from '@/lib/sections';
 import ReservationForm from './ReservationForm';
 import MapConsent from './MapConsent';
 import NavToggle from './NavToggle';
@@ -157,7 +157,7 @@ export default async function SitePage({ lang }: { lang: Lang }) {
   };
 
   return (
-    <div className="gv-site" lang={lang} style={styleVars(r.style, s.bg, s.accent)}>
+    <div className={`gv-site gv-layout-${LAYOUTS.includes(s.layout as never) ? s.layout : 'bild'}`} lang={lang} style={styleVars(r.style, s.bg, s.accent)}>
       <a className="gv-skip" href="#inhalt">{lang === 'en' ? 'Skip to content' : 'Zum Inhalt springen'}</a>
       <header className="gv-header">
         <div className="gv-wrap gv-header__inner">
@@ -181,7 +181,7 @@ export default async function SitePage({ lang }: { lang: Lang }) {
       </header>
 
       <main id="inhalt">
-        <section className="gv-hero">
+        <section className={'gv-hero' + (s.hero_photo || photos[0] ? ' gv-hero--img' : '')}>
           <div className="gv-wrap gv-hero__inner">
             <div className="gv-hero__text">
               {pick(lang, s.kind, s.kind_en) && <p className="gv-eyebrow">{pick(lang, s.kind, s.kind_en)}</p>}

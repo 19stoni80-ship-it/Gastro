@@ -20,6 +20,7 @@ export type Settings = {
   delivery_area?: string; delivery_area_en?: string;
   card_payment?: boolean;      // Kartenzahlung vor Ort möglich (Standard: ja)
   english?: boolean;           // englische Seite anbieten (Standard: ja)
+  layout?: string;             // Gestaltung: bild | klar | elegant (Standard: bild)
   bg?: string;                 // eigene Hintergrundfarbe (#RRGGBB)
   section_order?: string[];    // Reihenfolge der Abschnitte
   hidden_sections?: string[];  // ausgeblendete Abschnitte

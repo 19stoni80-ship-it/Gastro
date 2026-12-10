@@ -208,3 +208,90 @@ html:has(.gv-site) { scroll-behavior: smooth; scroll-padding-top: 88px; }
 	text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: 560px; margin: 0 auto;
 }
 .gv-site .gv-skip { color: var(--gv-ink); }
+
+/* ===== Gestaltung A: Bildstark ===== */
+.gv-layout-bild .gv-header { background: color-mix(in srgb, var(--gv-surface) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.gv-layout-bild .gv-btn { border-radius: 999px; padding: 0 26px; }
+.gv-layout-bild .gv-hero--img { padding: 0; position: relative; min-height: min(86vh, 820px); display: flex; align-items: flex-end; overflow: hidden; color: #fff; }
+.gv-layout-bild .gv-hero--img .gv-hero__inner { max-width: none; width: 100%; padding: 0; display: block; }
+.gv-layout-bild .gv-hero--img .gv-hero__media { position: absolute; inset: 0; }
+.gv-site.gv-layout-bild .gv-hero--img .gv-hero__img { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; object-fit: cover; }
+.gv-layout-bild .gv-hero--img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 30%, rgba(0,0,0,.72)); pointer-events: none; }
+.gv-layout-bild .gv-hero--img .gv-hero__text { position: relative; z-index: 1; max-width: var(--gv-max); margin: 0 auto; padding: 0 24px 56px; }
+.gv-layout-bild .gv-hero--img .gv-eyebrow { color: rgba(255,255,255,.88); letter-spacing: .18em; }
+.gv-layout-bild .gv-hero--img .gv-hero__title { color: #fff; }
+.gv-layout-bild .gv-hero__title { font-size: clamp(52px, 9vw, 112px); letter-spacing: -.02em; }
+.gv-layout-bild .gv-hero--img .gv-hero__lead { color: rgba(255,255,255,.92); font-size: clamp(18px, 2vw, 22px); }
+.gv-layout-bild .gv-hero--img .gv-btn--ghost { color: #fff; border-color: #fff; background: rgba(255,255,255,.08); }
+.gv-layout-bild .gv-section { padding: 96px 0; }
+.gv-layout-bild .gv-h2 { font-size: clamp(36px, 5vw, 56px); letter-spacing: -.01em; }
+.gv-layout-bild .gv-tabs { position: sticky; top: 76px; z-index: 5; background: var(--gv-bg); padding: 12px 0; flex-wrap: nowrap; overflow-x: auto; }
+.gv-layout-bild .gv-tab { flex-shrink: 0; }
+.gv-layout-bild .gv-dishes { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 16px; }
+.gv-layout-bild .gv-dish { background: var(--gv-surface); border: 1px solid var(--gv-line); border-radius: 18px; padding: 16px; }
+.gv-layout-bild .gv-dish__img { width: 104px; height: 104px; border-radius: 14px; }
+.gv-layout-bild .gv-gallery img { border-radius: 18px; }
+@media (min-width: 700px) {
+  .gv-layout-bild .gv-gallery li:first-child { grid-column: span 2; grid-row: span 2; }
+  .gv-site.gv-layout-bild .gv-gallery li:first-child img { height: 100%; }
+}
+.gv-layout-bild .gv-card { border-radius: 20px; }
+.gv-layout-bild .gv-map { border-radius: 20px; }
+
+/* ===== Gestaltung B: Hell und klar ===== */
+.gv-layout-klar h1, .gv-layout-klar h2, .gv-layout-klar h3, .gv-layout-klar .gv-brand, .gv-layout-klar .gv-footer__name {
+  font-family: var(--gv-font-body); font-weight: 800; letter-spacing: -.03em;
+}
+.gv-layout-klar .gv-header { border-bottom: 0; box-shadow: 0 1px 0 var(--gv-line); }
+.gv-layout-klar .gv-brand__mark { border-radius: 12px; }
+.gv-layout-klar .gv-btn { border-radius: 14px; }
+.gv-layout-klar .gv-hero { padding: 32px 0 64px; }
+.gv-layout-klar .gv-hero__title { font-size: clamp(48px, 8vw, 96px); line-height: .95; }
+.gv-site.gv-layout-klar .gv-hero__img, .gv-layout-klar .gv-placeholder { border-radius: 32px; aspect-ratio: 4 / 3; }
+.gv-layout-klar .gv-band { background: var(--gv-bg); border: 0; }
+.gv-layout-klar .gv-info { padding: 0 0 24px; }
+.gv-layout-klar .gv-info__grid { gap: 12px; }
+.gv-layout-klar .gv-info__item { background: var(--gv-surface); border-radius: 20px; padding: 18px 20px; }
+.gv-layout-klar .gv-section { padding: 80px 0; }
+.gv-layout-klar .gv-tabs { background: var(--gv-surface); padding: 6px; border-radius: 16px; display: inline-flex; gap: 4px; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
+.gv-layout-klar .gv-tab { border: 0; background: transparent; border-radius: 12px; flex-shrink: 0; }
+.gv-layout-klar .gv-tab[aria-selected="true"] { background: var(--gv-ink); color: var(--gv-bg); }
+.gv-layout-klar .gv-dishes { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.gv-layout-klar .gv-dish { flex-direction: column; background: var(--gv-surface); border: 0; border-radius: 24px; padding: 12px 12px 18px; }
+.gv-site.gv-layout-klar .gv-dish__img { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 16px; }
+.gv-layout-klar .gv-dish__body { padding: 4px 8px 0; flex: 1; }
+.gv-layout-klar .gv-site .gv-dish__side, .gv-site.gv-layout-klar .gv-dish__side { flex-direction: row; align-items: center; justify-content: space-between; width: 100%; padding: 0 8px; }
+.gv-layout-klar .gv-dish__price { font-size: 20px; }
+.gv-layout-klar .gv-badge { border: 0; background: var(--gv-bg); }
+.gv-layout-klar .gv-card { border: 0; background: var(--gv-surface); border-radius: 28px; }
+.gv-layout-klar .gv-gallery img { border-radius: 24px; }
+.gv-layout-klar .gv-map { border: 0; border-radius: 28px; }
+
+/* ===== Gestaltung C: Elegant ===== */
+.gv-layout-elegant .gv-header__inner { min-height: 84px; }
+.gv-layout-elegant .gv-nav__list a { text-transform: uppercase; letter-spacing: .14em; font-size: 13px; }
+.gv-layout-elegant .gv-btn { border-radius: 0; text-transform: uppercase; letter-spacing: .14em; font-size: 13px; min-height: 50px; }
+.gv-layout-elegant .gv-hero { padding: 72px 0 0; text-align: center; }
+.gv-layout-elegant .gv-hero__inner { flex-direction: column; gap: 48px; }
+.gv-layout-elegant .gv-hero__text { flex: none; max-width: 780px; margin: 0 auto; }
+.gv-layout-elegant .gv-hero .gv-eyebrow { letter-spacing: .3em; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.gv-layout-elegant .gv-hero .gv-eyebrow::before, .gv-layout-elegant .gv-hero .gv-eyebrow::after { content: ""; width: 40px; height: 1px; background: currentColor; }
+.gv-layout-elegant .gv-hero__title { font-size: clamp(48px, 7vw, 88px); font-weight: 400; font-style: italic; }
+.gv-layout-elegant .gv-hero__lead { margin: 0 auto; }
+.gv-layout-elegant .gv-hero .gv-actions { justify-content: center; }
+.gv-layout-elegant .gv-hero__media { flex: none; width: 100%; }
+.gv-site.gv-layout-elegant .gv-hero__img, .gv-layout-elegant .gv-placeholder { aspect-ratio: 21 / 9; border-radius: 0; }
+.gv-layout-elegant .gv-section { padding: 104px 0; }
+.gv-layout-elegant .gv-h2 { text-align: center; font-weight: 400; font-style: italic; font-size: clamp(38px, 5vw, 56px); }
+.gv-layout-elegant .gv-tabs { justify-content: safe center; gap: 22px; flex-wrap: nowrap; overflow-x: auto; border-bottom: 1px solid var(--gv-line); margin-bottom: 36px; }
+.gv-layout-elegant .gv-tab { flex-shrink: 0; border: 0; background: none; border-radius: 0; padding: 0 2px; text-transform: uppercase; letter-spacing: .16em; font-size: 13px; border-bottom: 2px solid transparent; }
+.gv-layout-elegant .gv-tab[aria-selected="true"] { background: none; color: var(--gv-ink); border-bottom-color: var(--gv-accent); }
+.gv-layout-elegant .gv-dishes { margin: 0 auto; max-width: 760px; }
+.gv-layout-elegant .gv-dish { border-bottom: 0; padding: 14px 0; }
+.gv-site.gv-layout-elegant .gv-dish__img { display: none; }
+.gv-layout-elegant .gv-dish__name { font-family: var(--gv-font-head); font-size: 21px; font-weight: 400; display: flex; align-items: baseline; gap: 8px; }
+.gv-layout-elegant .gv-dish__name::after { content: ""; flex: 1; min-width: 24px; border-bottom: 1px dotted var(--gv-muted); transform: translateY(-4px); order: 9; }
+.gv-layout-elegant .gv-badge { order: 8; border: 0; padding: 0; font-style: italic; font-weight: 400; }
+.gv-layout-elegant .gv-dish__price { font-family: var(--gv-font-head); font-weight: 400; font-size: 21px; }
+.gv-layout-elegant .gv-allergen-note { text-align: center; margin: 28px auto 0; }
+.gv-layout-elegant .gv-card, .gv-layout-elegant .gv-gallery img, .gv-layout-elegant .gv-map { border-radius: 0; }

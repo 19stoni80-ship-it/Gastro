@@ -59,7 +59,7 @@ export default async function More({ searchParams }: { searchParams: Promise<Rec
 
         <h2 id="aussehen">Aussehen der Website</h2>
         <form action={saveLook} className="a-card a-form">
-          <LookPicker name={r.name} style={r.style} accent={s.accent ?? ''} bg={s.bg ?? ''}
+          <LookPicker name={r.name} style={r.style} accent={s.accent ?? ''} bg={s.bg ?? ''} layout={s.layout ?? 'bild'}
             presets={Object.entries(PRESETS).map(([key, p]) => ({ key, label: p.label, bg: p.bg, surface: p.surface, ink: p.ink, muted: p.muted, accent: p.accent, accentInk: p.accentInk, font: FONT_STACKS[p.font] }))} />
         </form>
 

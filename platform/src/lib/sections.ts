@@ -24,3 +24,7 @@ export function sectionOrder(saved?: string[]): SectionKey[] {
   const keep = (saved ?? []).filter(isSectionKey);
   return [...new Set([...keep, ...SECTIONS.map((s) => s.key)])] as SectionKey[];
 }
+
+/** Gestaltung der Website: A Bildstark, B Hell und klar, C Elegant. */
+export const LAYOUTS = ['bild', 'klar', 'elegant'] as const;
+export type Layout = (typeof LAYOUTS)[number];

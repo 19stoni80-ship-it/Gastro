@@ -6,6 +6,7 @@ import { adminContext, field, parsePrice, updateSettings } from '@/lib/admin';
 import { query } from '@/lib/db';
 import { PRESETS } from '@/lib/site';
 import { contrast, isHex } from '@/lib/color';
+import { LAYOUTS } from '@/lib/sections';
 
 const refresh = () => { revalidatePath('/verwaltung', 'layout'); revalidatePath('/'); revalidatePath('/en'); };
 
@@ -54,7 +55,8 @@ export async function saveLook(fd: FormData) {
   const bgEff = ownBg ? bg : PRESETS[style].bg;
   if (own && (!isHex(accent) || contrast(accent, bgEff) < 3)) redirect('/verwaltung/einstellungen?fehler=farbe#aussehen');
   await query('UPDATE restaurants SET style = $2 WHERE id = $1', [rid, style]);
-  await updateSettings(rid, { accent: own ? accent : '', bg: ownBg ? bg.toUpperCase() : '' });
+  const layout = field(fd, 'layout', 10);
+  await updateSettings(rid, { accent: own ? accent : '', bg: ownBg ? bg.toUpperCase() : '', layout: (LAYOUTS as readonly string[]).includes(layout) ? layout : 'bild' });
   refresh();
   redirect('/verwaltung/einstellungen?gespeichert=aussehen#aussehen');
 }

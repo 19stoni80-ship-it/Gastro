@@ -6,8 +6,15 @@ import { contrast, inkOn, paletteFromBg, readableAccent } from '@/lib/color';
 type Preset = { key: string; label: string; bg: string; surface: string; ink: string; muted: string; accent: string; accentInk: string; font: string };
 
 /** Stil, Hintergrund und Akzentfarbe wählen, mit Vorschau, wie die Website aussieht. */
-export default function LookPicker({ presets, style, accent, bg, name }: { presets: Preset[]; style: string; accent: string; bg: string; name: string }) {
+const LAYOUT_INFO = [
+  { key: 'bild', label: 'A · Bildstark', hint: 'Großes Titelfoto, runde Knöpfe' },
+  { key: 'klar', label: 'B · Hell und klar', hint: 'Schlicht, große Kärtchen' },
+  { key: 'elegant', label: 'C · Elegant', hint: 'Wie eine gedruckte Karte' },
+];
+
+export default function LookPicker({ presets, style, accent, bg, name, layout }: { presets: Preset[]; style: string; accent: string; bg: string; name: string; layout: string }) {
   const [sel, setSel] = useState(style);
+  const [lay, setLay] = useState(layout || 'bild');
   const [own, setOwn] = useState(!!accent);
   const [ownBg, setOwnBg] = useState(!!bg);
   const base = presets.find((x) => x.key === sel) ?? presets[0];
@@ -22,6 +29,21 @@ export default function LookPicker({ presets, style, accent, bg, name }: { prese
 
   return (
     <>
+      <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend style={{ fontWeight: 600, fontSize: 15, marginBottom: 8 }}>Gestaltung</legend>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+          {LAYOUT_INFO.map((l) => (
+            <label key={l.key} style={{ display: 'flex', flexDirection: 'column', gap: 6, cursor: 'pointer', padding: 6, borderRadius: 12, border: lay === l.key ? '2px solid var(--ink)' : '1px solid var(--line)', background: '#fff' }}>
+              <img src={`/gestaltung/${l.key}.webp`} alt="" width={240} height={431} style={{ width: '100%', height: 'auto', borderRadius: 8 }} />
+              <span style={{ display: 'flex', gap: 6, alignItems: 'center', fontWeight: 600, fontSize: 14 }}>
+                <input type="radio" name="layout" value={l.key} checked={lay === l.key} onChange={() => setLay(l.key)} style={{ width: 18, height: 18 }} />{l.label}
+              </span>
+              <span className="muted" style={{ fontSize: 12 }}>{l.hint}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <legend style={{ fontWeight: 600, fontSize: 15, marginBottom: 8 }}>Stil (Schrift und Grundfarben)</legend>
         {presets.map((x) => (
