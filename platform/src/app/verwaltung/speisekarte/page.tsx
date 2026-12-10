@@ -1,5 +1,6 @@
 import { adminContext } from '@/lib/admin';
 import { query } from '@/lib/db';
+import { mediaUrl } from '@/lib/site';
 import AdminHeader from '@/components/admin/AdminHeader';
 import DishRow from '@/components/admin/DishRow';
 import { addCategory, deleteCategory, moveCategory, moveDish, renameCategory } from './actions';
@@ -13,8 +14,8 @@ export default async function MenuAdmin({ searchParams }: { searchParams: Promis
   const { restaurant, rid } = await adminContext();
   const [cats, dishes] = await Promise.all([
     query<{ id: string; name: string; name_en: string | null }>('SELECT id, name, name_en FROM menu_categories WHERE restaurant_id = $1 ORDER BY position, name', [rid]),
-    query<{ id: string; category_id: string; name: string; description: string; price_cents: number; available: boolean; number: string | null }>(
-      'SELECT id, category_id, name, description, price_cents, available, number FROM dishes WHERE restaurant_id = $1 ORDER BY position, name', [rid]),
+    query<{ id: string; category_id: string; name: string; description: string; price_cents: number; available: boolean; number: string | null; image_path: string | null }>(
+      'SELECT id, category_id, name, description, price_cents, available, number, image_path FROM dishes WHERE restaurant_id = $1 ORDER BY position, name', [rid]),
   ]);
   return (
     <>
@@ -31,7 +32,7 @@ export default async function MenuAdmin({ searchParams }: { searchParams: Promis
               {list.map((d, di) => (
                 <div key={d.id} style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <DishRow id={d.id} name={(d.number ? d.number + ' ' : '') + d.name} sub={d.description || 'Antippen zum Bearbeiten'} price={price(d.price_cents)} available={d.available} />
+                    <DishRow id={d.id} name={(d.number ? d.number + ' ' : '') + d.name} sub={d.description || 'Antippen zum Bearbeiten'} price={price(d.price_cents)} available={d.available} img={d.image_path ? mediaUrl(d.image_path) : null} />
                   </div>
                   {list.length > 1 && (
                     <form action={moveDish} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { saveDish } from '@/app/verwaltung/speisekarte/actions';
 
 export const ALLERGENS: [string, string][] = [
@@ -16,6 +16,9 @@ type Dish = {
 
 export default function DishForm({ dish, categories }: { dish: Dish; categories: { id: string; name: string }[] }) {
   const [state, action, pending] = useActionState(saveDish, {});
+  const [preview, setPreview] = useState<string | null>(null);
+  const [remove, setRemove] = useState(false);
+  const shown = preview ?? (remove ? null : dish.image_url ?? null);
   const has = (a: string) => (dish.allergens || '').split(/\s*,\s*/).includes(a);
   return (
     <form action={action} className="a-form">
@@ -30,6 +33,22 @@ export default function DishForm({ dish, categories }: { dish: Dish; categories:
         </div>
       </div>
       <div className="field"><label htmlFor="description">Beschreibung (optional)</label><textarea id="description" name="description" rows={2} defaultValue={dish.description} /></div>
+      <div className="field">
+        <span className="a-label">Foto (optional, erscheint klein neben dem Namen)</span>
+        <div className="a-dphoto">
+          {shown ? <img src={shown} alt="" className="a-dphoto__img" /> : <span className="a-dphoto__img a-dphoto__empty" aria-hidden="true">📷</span>}
+          <div className="a-dphoto__ctl">
+            <label className="a-small a-dphoto__pick">
+              {shown ? 'Anderes Foto wählen' : 'Foto hinzufügen'}
+              <input type="file" name="image" accept="image/*" className="sr-only"
+                onChange={(e) => { const f = e.target.files?.[0]; setPreview(f ? URL.createObjectURL(f) : null); if (f) setRemove(false); }} />
+            </label>
+            {dish.image_url && !preview && (
+              <label className="a-check"><input type="checkbox" name="remove_image" checked={remove} onChange={(e) => setRemove(e.target.checked)} /> Foto entfernen</label>
+            )}
+          </div>
+        </div>
+      </div>
       <label className="a-check"><input type="checkbox" name="available" defaultChecked={dish.available ?? true} /> Verfügbar (auf der Website zu sehen)</label>
       <label className="a-check"><input type="checkbox" name="vegetarian" defaultChecked={dish.vegetarian} /> Vegetarisch</label>
       <label className="a-check"><input type="checkbox" name="vegan" defaultChecked={dish.vegan} /> Vegan</label>
@@ -41,15 +60,6 @@ export default function DishForm({ dish, categories }: { dish: Dish; categories:
           {ALLERGENS.map(([k, l]) => (
             <label key={k} className="a-check" style={{ fontWeight: 500 }}><input type="checkbox" name="allergens" value={k} defaultChecked={has(k)} /> {k} {l}</label>
           ))}
-        </div>
-      </details>
-
-      <details className="a-more">
-        <summary>Foto vom Gericht{dish.image_url ? ' (vorhanden)' : ' (optional)'}</summary>
-        <div>
-          {dish.image_url && <img src={dish.image_url} alt="" style={{ width: 120, height: 120, objectFit: 'cover', borderRadius: 10 }} />}
-          <input type="file" name="image" accept="image/*" aria-label="Foto auswählen" />
-          {dish.image_url && <label className="a-check"><input type="checkbox" name="remove_image" /> Foto entfernen</label>}
         </div>
       </details>
 

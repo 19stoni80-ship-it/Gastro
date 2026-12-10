@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { setAvailable, setPrice } from '@/app/verwaltung/speisekarte/actions';
 
 /** Ein Gericht in der Liste: Preis direkt ändern, Schalter für „heute verfügbar“. */
-export default function DishRow({ id, name, sub, price, available }: { id: string; name: string; sub: string; price: string; available: boolean }) {
+export default function DishRow({ id, name, sub, price, available, img }: { id: string; name: string; sub: string; price: string; available: boolean; img?: string | null }) {
   const [on, setOn] = useState(available);
   const [value, setValue] = useState(price);
   const [saved, setSaved] = useState(price);
@@ -22,6 +22,9 @@ export default function DishRow({ id, name, sub, price, available }: { id: strin
 
   return (
     <div className={'a-item' + (on ? '' : ' is-off')}>
+      <a className="a-item__thumb" href={`/verwaltung/speisekarte/${id}`} aria-label={img ? `Foto von ${name}` : `Foto zu ${name} hinzufügen`}>
+        {img ? <img src={img} alt="" /> : <span aria-hidden="true">+ Foto</span>}
+      </a>
       <a className="a-item__t" href={`/verwaltung/speisekarte/${id}`}>
         <span className="a-item__n">{name}</span>
         <small>{msg || (on ? sub : 'Ausverkauft, auf der Website ausgeblendet')}</small>
