@@ -16,7 +16,10 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgres://gastro:${DB_PASSWORD}@db:5432/gastro
+    volumes:
+      - uploads:/app/uploads
     ports:
       - "127.0.0.1:3100:3000"
 volumes:
   db-data:
+  uploads:

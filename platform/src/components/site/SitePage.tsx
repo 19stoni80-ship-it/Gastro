@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { restaurantForRequest } from '@/lib/tenant';
-import { TEXT, groupedHours, isOpenAt, loadSite, mediaUrl, pick, viennaNow, windowsFor, type Lang } from '@/lib/site';
+import { TEXT, styleVars, groupedHours, isOpenAt, loadSite, mediaUrl, pick, viennaNow, windowsFor, type Lang } from '@/lib/site';
 import MenuAndOrder from './MenuAndOrder';
 import ReservationForm from './ReservationForm';
 import MapConsent from './MapConsent';
@@ -54,7 +54,7 @@ export default async function SitePage({ lang }: { lang: Lang }) {
   ].filter(Boolean) as [string, string][];
 
   return (
-    <div className="gv-site" lang={lang}>
+    <div className="gv-site" lang={lang} style={styleVars(r.style)}>
       <a className="gv-skip" href="#inhalt">{lang === 'en' ? 'Skip to content' : 'Zum Inhalt springen'}</a>
       <header className="gv-header">
         <div className="gv-wrap gv-header__inner">
@@ -141,7 +141,7 @@ export default async function SitePage({ lang }: { lang: Lang }) {
           <section id="ueber-uns" className="gv-section">
             <div className="gv-wrap gv-content">
               <h2 className="gv-h2">{t.about}</h2>
-              {about.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+              {about.split(/\r?\n\s*\r?\n/).map((p, i) => <p key={i}>{p}</p>)}
             </div>
           </section>
         )}

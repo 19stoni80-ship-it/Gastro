@@ -86,3 +86,61 @@ export async function actAs(form: FormData) {
   await setActingRestaurant(id);
   redirect('/verwaltung');
 }
+
+/* ---------- Restaurant bearbeiten ---------- */
+
+const rid = (form: FormData) => {
+  const id = String(form.get('restaurant') || '');
+  if (!/^[0-9a-f-]{36}$/.test(id)) redirect('/plattform');
+  return id;
+};
+const back = (id: string, q: string) => redirect(`/plattform/${id}?${q}`);
+
+export async function updateRestaurant(form: FormData) {
+  await requireSuperadmin();
+  const id = rid(form);
+  const name = String(form.get('name') || '').trim().slice(0, 120);
+  const style = String(form.get('style') || '');
+  if (!name || !STYLES.includes(style)) back(id, 'fehler=angaben');
+  await pool.query(
+    `UPDATE restaurants SET name = $2, style = $3, settings = settings || jsonb_build_object('english', $4::boolean) WHERE id = $1`,
+    [id, name, style, form.get('english') === 'on']);
+  revalidatePath('/', 'layout');
+  back(id, 'gespeichert=1');
+}
+
+export async function addDomain(form: FormData) {
+  await requireSuperadmin();
+  const id = rid(form);
+  const host = String(form.get('host') || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(host)) back(id, 'fehler=domain');
+  const r = await pool.query('INSERT INTO domains (host, restaurant_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [host, id]);
+  back(id, r.rowCount ? 'gespeichert=1' : 'fehler=domainvergeben');
+}
+
+export async function removeDomain(form: FormData) {
+  await requireSuperadmin();
+  const id = rid(form);
+  await pool.query('DELETE FROM domains WHERE host = $1 AND restaurant_id = $2', [String(form.get('host')), id]);
+  back(id, 'gespeichert=1');
+}
+
+export async function addOwner(form: FormData) {
+  await requireSuperadmin();
+  const id = rid(form);
+  const email = normalizeEmail(String(form.get('email') || ''));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) back(id, 'fehler=email');
+  const r = await pool.query(
+    `INSERT INTO users (email, role, restaurant_id) VALUES ($1, 'owner', $2) ON CONFLICT DO NOTHING RETURNING id, (SELECT name FROM restaurants WHERE id = $2) AS rname`,
+    [email, id]);
+  if (!r.rowCount) back(id, 'fehler=emailvergeben');
+  await sendInvite(r.rows[0].id, email, r.rows[0].rname);
+  back(id, 'eingeladen=1');
+}
+
+export async function removeOwner(form: FormData) {
+  await requireSuperadmin();
+  const id = rid(form);
+  await pool.query(`DELETE FROM users WHERE id = $1 AND restaurant_id = $2 AND role = 'owner'`, [String(form.get('user')), id]);
+  back(id, 'gespeichert=1');
+}

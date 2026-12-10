@@ -81,9 +81,9 @@ export async function reserveTable(_: SiteFormState, fd: FormData): Promise<Site
   if (await tooManyAttempts(`res:${ip}`, 10, 60)) return back(e.busy);
 
   await query(
-    `INSERT INTO reservations (restaurant_id, starts_at, guests, name, email, phone, note)
-     VALUES ($1, ($2::date + $3::time) AT TIME ZONE 'Europe/Vienna', $4, $5, $6, $7, $8)`,
-    [r.id, date, time, guests, name, email, phone, note],
+    `INSERT INTO reservations (restaurant_id, starts_at, guests, name, email, phone, note, lang)
+     VALUES ($1, ($2::date + $3::time) AT TIME ZONE 'Europe/Vienna', $4, $5, $6, $7, $8, $9)`,
+    [r.id, date, time, guests, name, email, phone, note, lang],
   );
 
   const when = new Intl.DateTimeFormat('de-AT', { dateStyle: 'full' }).format(new Date(date + 'T12:00:00Z')) + `, ${time} Uhr`;

@@ -30,7 +30,7 @@ export default async function PlatformPage() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <td><strong>{r.name}</strong><br /><span className="muted small">{r.slug}</span></td>
+                <td><a href={`/plattform/${r.id}`}><strong>{r.name}</strong></a><br /><span className="muted small">{r.slug}</span></td>
                 <td>{r.domains || <span className="muted">–</span>}</td>
                 <td>
                   {r.owner ? (
@@ -48,6 +48,7 @@ export default async function PlatformPage() {
                       <input type="hidden" name="restaurant" value={r.id} />
                       <button className="btn btn--small" type="submit">Verwaltung öffnen</button>
                     </form>
+                    <a className="btn btn--small btn--ghost" href={`/plattform/${r.id}`}>Bearbeiten</a>
                     {r.owner_id && !r.owner_has_pw && (
                       <form action={resendInvite}>
                         <input type="hidden" name="user" value={r.owner_id} />
