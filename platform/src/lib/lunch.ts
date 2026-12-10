@@ -41,6 +41,6 @@ export async function lunchForSite(r: Restaurant) {
   const week = await menusBetween(r.id, monday, addDays(monday, 6));
   const over = now.minutes >= toMinutes(lunchTo(r));
   const today = r.closed_on === now.date || over ? null : week.find((m) => m.day === now.date && m.mains.length) ?? null;
-  const orderableNow = !!today && now.minutes >= toMinutes(lunchFrom(r)) - 120; // Vorbestellen ab 2 Stunden vorher
+  const orderableNow = !!today; // den ganzen Tag vorbestellbar, geliefert/abgeholt wird in der Mittagszeit
   return { today, week: week.filter((m) => m.mains.length), from: lunchFrom(r), to: lunchTo(r), orderableNow };
 }

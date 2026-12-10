@@ -62,7 +62,7 @@ const de = {
   resConfirmed: 'Ihr Tisch ist reserviert! Die Bestätigung kommt gleich per E-Mail. Wir freuen uns auf Sie.',
   freeTimes: 'Freie Uhrzeiten', pickDate: 'Bitte zuerst Datum und Personen wählen.', fullDay: 'An diesem Tag ist für diese Personenzahl leider alles ausgebucht. Bitte wählen Sie einen anderen Tag oder rufen Sie uns an.',
   loading: 'Freie Zeiten werden gesucht …', resIntroAuto: 'Wählen Sie Datum und Personenzahl, dann sehen Sie die freien Uhrzeiten. Die Bestätigung kommt sofort.',
-  lunchTitle: 'Heute Mittag', lunchMenu: 'Tagesmenü', lunchHours: 'Tagesmenü {from}–{to} Uhr', lunchChoose: 'Hauptspeise wählen:', lunchWeek: 'Diese Woche', lunchReserve: 'Tisch zu Mittag reservieren', lunchToday: 'heute',
+  lunchTitle: 'Heute Mittag', lunchMenu: 'Tagesmenü', lunchHours: 'Tagesmenü {from}–{to} Uhr', lunchChoose: 'Hauptspeise wählen:', lunchWeek: 'Diese Woche', lunchReserve: 'Tisch zu Mittag reservieren', lunchToday: 'heute', lunchOrderHint: 'Online bestellbar, Abholung oder Lieferung von {from} bis {to} Uhr.',
   lunchAdded: 'im Warenkorb',
   // Bestellung
   orderIntro: 'Wählen Sie Ihre Gerichte in der Speisekarte. Bezahlt wird bar oder mit Karte bei Abholung bzw. Lieferung.',
@@ -93,7 +93,7 @@ const en: typeof de = {
   resConfirmed: 'Your table is booked! The confirmation is on its way by email. We look forward to seeing you.',
   freeTimes: 'Available times', pickDate: 'Please choose a date and the number of guests first.', fullDay: 'Sorry, we are fully booked for this number of guests on that day. Please choose another day or give us a call.',
   loading: 'Looking for free times …', resIntroAuto: 'Choose a date and the number of guests to see available times. Confirmation is instant.',
-  lunchTitle: 'Lunch today', lunchMenu: 'Lunch menu', lunchHours: 'Lunch menu {from}–{to}', lunchChoose: 'Choose your main course:', lunchWeek: 'This week', lunchReserve: 'Book a table for lunch', lunchToday: 'today',
+  lunchTitle: 'Lunch today', lunchMenu: 'Lunch menu', lunchHours: 'Lunch menu {from}–{to}', lunchChoose: 'Choose your main course:', lunchWeek: 'This week', lunchReserve: 'Book a table for lunch', lunchToday: 'today', lunchOrderHint: 'Order online for pickup or delivery between {from} and {to}.',
   lunchAdded: 'in your cart',
   orderIntro: 'Choose your dishes from the menu. Pay cash or by card on pickup or delivery.',
   add: 'Add', cart: 'Your order', cartEmpty: 'Nothing selected yet. Tap “+” in the menu.',

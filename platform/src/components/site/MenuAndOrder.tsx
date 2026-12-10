@@ -251,6 +251,7 @@ export function LunchSection() {
             ))}
           </ul>
           {m.dessert && <p className="gv-lunch__course">{m.dessert}</p>}
+          {order && <p className="gv-muted gv-small" style={{ margin: 0 }}>{t.lunchOrderHint.replace('{from}', lunch.from).replace('{to}', lunch.to)}</p>}
           {lunch.reserve && <a className="gv-btn gv-btn--ghost" href="#reservieren">{t.lunchReserve}</a>}
         </div>
         {week.length > 1 && (
