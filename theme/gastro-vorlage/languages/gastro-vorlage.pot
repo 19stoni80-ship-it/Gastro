@@ -1,0 +1,428 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: Gastro-Vorlage 0.1.0\n"
+
+msgid "%d sample items exist. Removing deletes only them, not your own content."
+msgstr ""
+
+msgid "(as in style)"
+msgstr ""
+
+msgid "About us / page content"
+msgstr ""
+
+msgid "Accent colour (buttons)"
+msgstr ""
+
+msgid "Add dish"
+msgstr ""
+
+msgid "Add new category"
+msgstr ""
+
+msgid "Add new dish"
+msgstr ""
+
+msgid "Address"
+msgstr ""
+
+msgid "Address for the map"
+msgstr ""
+
+msgid "All dishes"
+msgstr ""
+
+msgid "Allergen codes (e.g. A, C, G)"
+msgstr ""
+
+msgid "Allergen note"
+msgstr ""
+
+msgid "Allergens: %s"
+msgstr ""
+
+msgid "Allergens: A gluten, B crustaceans, C eggs, D fish, E peanuts, F soy, G milk/lactose, H nuts, L celery, M mustard, N sesame, O sulphites, P lupins, R molluscs. Please ask our staff for more information."
+msgstr ""
+
+msgid "Also change the site title to the sample name"
+msgstr ""
+
+msgid "Asian restaurant (dark)"
+msgstr ""
+
+msgid "Austrian inn"
+msgstr ""
+
+msgid "Back to the homepage"
+msgstr ""
+
+msgid "Background"
+msgstr ""
+
+msgid "Background of boxes"
+msgstr ""
+
+msgid "Book a table"
+msgstr ""
+
+msgid "Categories"
+msgstr ""
+
+msgid "Classic serif"
+msgstr ""
+
+msgid "Closed"
+msgstr ""
+
+msgid "Contact & address"
+msgstr ""
+
+msgid "Create sample content"
+msgstr ""
+
+msgid "Create sample content now"
+msgstr ""
+
+msgid "Creates a sample menu, a homepage, a gallery page, an imprint page with placeholders, and opening hours. Good for trying the theme or as a starting point for a new customer."
+msgstr ""
+
+msgid "Currency symbol"
+msgstr ""
+
+msgid "Directions"
+msgstr ""
+
+msgid "Directions & map"
+msgstr ""
+
+msgid "Dish"
+msgstr ""
+
+msgid "Done."
+msgstr ""
+
+msgid "Edit category"
+msgstr ""
+
+msgid "Edit dish"
+msgstr ""
+
+msgid "Elegant serif"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Empty = \"Book a table\"."
+msgstr ""
+
+msgid "Empty = street and city from above."
+msgstr ""
+
+msgid "Enter your address in the Customizer to show the map."
+msgstr ""
+
+msgid "Everything about your restaurant: look, texts, opening hours, contact."
+msgstr ""
+
+msgid "Footer links"
+msgstr ""
+
+msgid "Format: 11:30-14:30, 17:30-22:00. Leave a day empty if you are closed."
+msgstr ""
+
+msgid "Friday"
+msgstr ""
+
+msgid "Gallery"
+msgstr ""
+
+msgid "Gallery: create a page with the address \"galerie\" and add a gallery block. Only you can see this note."
+msgstr ""
+
+msgid "Gastro template"
+msgstr ""
+
+msgid "Gastro template is active."
+msgstr ""
+
+msgid "Greek taverna"
+msgstr ""
+
+msgid "Heading font"
+msgstr ""
+
+msgid "Hero button text"
+msgstr ""
+
+msgid "Hero photo"
+msgstr ""
+
+msgid "Hero photo: choose one in the Customizer"
+msgstr ""
+
+msgid "Hero section"
+msgstr ""
+
+msgid "Imprint"
+msgstr ""
+
+msgid "Info bar (hours, address, phone)"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Leave empty to use the style colour."
+msgstr ""
+
+msgid "Lines"
+msgstr ""
+
+msgid "Load map"
+msgstr ""
+
+msgid "Look: style, colours, font"
+msgstr ""
+
+msgid "Main navigation"
+msgstr ""
+
+msgid "Map"
+msgstr ""
+
+msgid "Map coordinates (optional)"
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "Menu categories"
+msgstr ""
+
+msgid "Menu category"
+msgstr ""
+
+msgid "Menu number (optional)"
+msgstr ""
+
+msgid "Menu settings"
+msgstr ""
+
+msgid "Modern / neutral"
+msgstr ""
+
+msgid "Modern sans-serif"
+msgstr ""
+
+msgid "Monday"
+msgstr ""
+
+msgid "Name of the dish"
+msgstr ""
+
+msgid "News"
+msgstr ""
+
+msgid "No dishes found."
+msgstr ""
+
+msgid "No dishes yet. Add them in the dashboard under \"Menu\"."
+msgstr ""
+
+msgid "Not allowed."
+msgstr ""
+
+msgid "Note (e.g. holidays)"
+msgstr ""
+
+msgid "Nothing found."
+msgstr ""
+
+msgid "Online ordering"
+msgstr ""
+
+msgid "Only if the map shows the wrong place. Format: 48.2082, 16.3738"
+msgstr ""
+
+msgid "Opening hours"
+msgstr ""
+
+msgid "Opening hours note"
+msgstr ""
+
+msgid "Or link to an external ordering service"
+msgstr ""
+
+msgid "Order"
+msgstr ""
+
+msgid "Order now"
+msgstr ""
+
+msgid "Order online"
+msgstr ""
+
+msgid "Order text"
+msgstr ""
+
+msgid "Ordering shortcode"
+msgstr ""
+
+msgid "Page not found"
+msgstr ""
+
+msgid "Paste the shortcode of your reservation or ordering plugin here. Without a shortcode, guests see your phone number and email."
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Pizzeria / Italian"
+msgstr ""
+
+msgid "Postcode and city"
+msgstr ""
+
+msgid "Price"
+msgstr ""
+
+msgid "Price & details"
+msgstr ""
+
+msgid "Price (e.g. 12.50)"
+msgstr ""
+
+msgid "Privacy policy"
+msgstr ""
+
+msgid "Quick info"
+msgstr ""
+
+msgid "Remove sample content"
+msgstr ""
+
+msgid "Reservation shortcode"
+msgstr ""
+
+msgid "Reservation text"
+msgstr ""
+
+msgid "Reservations"
+msgstr ""
+
+msgid "Reservations & ordering"
+msgstr ""
+
+msgid "Restaurant"
+msgstr ""
+
+msgid "Route in Google Maps"
+msgstr ""
+
+msgid "Saturday"
+msgstr ""
+
+msgid "Search dishes"
+msgstr ""
+
+msgid "Search results for \"%s\""
+msgstr ""
+
+msgid "Secondary text colour"
+msgstr ""
+
+msgid "Send email"
+msgstr ""
+
+msgid "Sets colours and font. You can change single colours below."
+msgstr ""
+
+msgid "Short description: field \"Excerpt\". Order: field \"Order\" under \"Dish attributes\" (small numbers first)."
+msgstr ""
+
+msgid "Show / hide sections"
+msgstr ""
+
+msgid "Show menu numbers"
+msgstr ""
+
+msgid "Shown below the menu. Empty = standard text about the 14 EU allergens."
+msgstr ""
+
+msgid "Skip to content"
+msgstr ""
+
+msgid "Small line above the name, e.g. \"Pizzeria · wood-fired oven\"."
+msgstr ""
+
+msgid "Small numbers are shown first."
+msgstr ""
+
+msgid "Spicy"
+msgstr ""
+
+msgid "Street and number"
+msgstr ""
+
+msgid "Style"
+msgstr ""
+
+msgid "Sunday"
+msgstr ""
+
+msgid "Tagline"
+msgstr ""
+
+msgid "Text colour"
+msgstr ""
+
+msgid "Text on accent colour"
+msgstr ""
+
+msgid "Thursday"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "Traditional serif"
+msgstr ""
+
+msgid "Tuesday"
+msgstr ""
+
+msgid "Type of restaurant"
+msgstr ""
+
+msgid "Variant"
+msgstr ""
+
+msgid "Vegan"
+msgstr ""
+
+msgid "Vegetarian"
+msgstr ""
+
+msgid "View menu"
+msgstr ""
+
+msgid "We look forward to your visit. Book your table here or give us a call."
+msgstr ""
+
+msgid "Wednesday"
+msgstr ""
+
+msgid "When you load the map, data is transferred to OpenStreetMap."
+msgstr ""
+
+msgid "spicy"
+msgstr ""
+
+msgid "vegan"
+msgstr ""
+
+msgid "vegetarian"
+msgstr ""
+

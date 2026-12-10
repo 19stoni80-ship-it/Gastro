@@ -1,0 +1,417 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Accept"
+msgstr "Annehmen"
+
+msgid "Accept online orders"
+msgstr "Online-Bestellungen annehmen"
+
+msgid "Accept reservation requests"
+msgstr "Reservierungsanfragen annehmen"
+
+msgid "Accepted"
+msgstr "Angenommen"
+
+msgid "As soon as possible"
+msgstr "So bald wie möglich"
+
+msgid "Cancel"
+msgstr "Stornieren"
+
+msgid "Cancelled"
+msgstr "Storniert"
+
+msgid "Card"
+msgstr "Karte"
+
+msgid "Cash"
+msgstr "Bar"
+
+msgid "City"
+msgstr "Ort"
+
+msgid "Closed on this day"
+msgstr "An diesem Tag geschlossen"
+
+msgid "Closing time (only without theme opening hours)"
+msgstr "Schließzeit (nur ohne Öffnungszeiten im Theme)"
+
+msgid "Completed"
+msgstr "Erledigt"
+
+msgid "Confirm"
+msgstr "Bestätigen"
+
+msgid "Confirm or decline:"
+msgstr "Bestätigen oder ablehnen:"
+
+msgid "Confirmed"
+msgstr "Bestätigt"
+
+msgid "Cookies"
+msgstr "Cookies"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Date & time"
+msgstr "Datum & Uhrzeit"
+
+msgid "Decline"
+msgstr "Ablehnen"
+
+msgid "Declined"
+msgstr "Abgelehnt"
+
+msgid "Delivery"
+msgstr "Lieferung"
+
+msgid "Delivery fee"
+msgstr "Liefergebühr"
+
+msgid "Delivery postcodes"
+msgstr "Liefergebiet (Postleitzahlen)"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Earliest pickup or delivery time from now."
+msgstr "Früheste Abhol- oder Lieferzeit ab jetzt."
+
+msgid "Earliest reservation … hours from now"
+msgstr "Früheste Reservierung … Stunden ab jetzt"
+
+msgid "Email"
+msgstr "E-Mail"
+
+msgid "Email for new reservations and orders"
+msgstr "E-Mail für neue Reservierungen und Bestellungen"
+
+msgid "Empty = email from the theme, otherwise the admin email."
+msgstr "Leer = E-Mail aus dem Theme, sonst die Admin-E-Mail."
+
+msgid "Empty or 0 = never free."
+msgstr "Leer oder 0 = nie gratis."
+
+msgid "For groups of more than %d people, please call us."
+msgstr "Für Gruppen über %d Personen rufen Sie uns bitte an."
+
+msgid "Free delivery from"
+msgstr "Gratis-Lieferung ab"
+
+msgid "Gastro functions"
+msgstr "Gastro-Funktionen"
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Guest"
+msgstr "Gast"
+
+msgid "Guests"
+msgstr "Personen"
+
+msgid "Hello %s,"
+msgstr "Hallo %s,"
+
+msgid "I agree that my details are used to process my order. More in the %s."
+msgstr "Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner Bestellung verwendet werden. Mehr dazu in der %s."
+
+msgid "I agree that my details are used to process my reservation. More in the %s."
+msgstr "Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner Reservierung verwendet werden. Mehr dazu in der %s."
+
+msgid "Larger groups are asked to call."
+msgstr "Größere Gruppen werden gebeten anzurufen."
+
+msgid "Last reservation … minutes before closing"
+msgstr "Letzte Reservierung … Minuten vor Schließzeit"
+
+msgid "Map"
+msgstr "Karte"
+
+msgid "Mark completed"
+msgstr "Als erledigt markieren"
+
+msgid "Maximum guests per request"
+msgstr "Höchstens Personen pro Anfrage"
+
+msgid "Menu"
+msgstr "Speisekarte"
+
+msgid "Message"
+msgstr "Nachricht"
+
+msgid "Message (optional)"
+msgstr "Nachricht (optional)"
+
+msgid "Minimum order value for delivery"
+msgstr "Mindestbestellwert für Lieferung"
+
+msgid "Minimum order value for delivery: %s"
+msgstr "Mindestbestellwert für Lieferung: %s"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "New"
+msgstr "Neu"
+
+msgid "New order #%1$d (%2$s)"
+msgstr "Neue Bestellung #%1$d (%2$s)"
+
+msgid "New reservation request: %1$s, %2$s, %3$d guests"
+msgstr "Neue Reservierungsanfrage: %1$s, %2$s, %3$d Personen"
+
+msgid "No orders yet."
+msgstr "Noch keine Bestellungen."
+
+msgid "No reservations yet."
+msgstr "Noch keine Reservierungen."
+
+msgid "Not allowed."
+msgstr "Nicht erlaubt."
+
+msgid "Note above the order form"
+msgstr "Hinweis über dem Bestellformular"
+
+msgid "Notes"
+msgstr "Anmerkungen"
+
+msgid "Notes (optional)"
+msgstr "Anmerkungen (optional)"
+
+msgid "Offer delivery"
+msgstr "Lieferung anbieten"
+
+msgid "Offer pickup"
+msgstr "Abholung anbieten"
+
+msgid "Online ordering"
+msgstr "Online-Bestellung"
+
+msgid "Online reservations are currently not available. Please call us."
+msgstr "Online-Reservierungen sind derzeit nicht möglich. Bitte rufen Sie uns an."
+
+msgid "Opening time (only without theme opening hours)"
+msgstr "Öffnungszeit (nur ohne Öffnungszeiten im Theme)"
+
+msgid "Order"
+msgstr "Bestellung"
+
+msgid "Order #%d"
+msgstr "Bestellung #%d"
+
+msgid "Order #%d cancelled"
+msgstr "Bestellung #%d storniert"
+
+msgid "Order #%d confirmed"
+msgstr "Bestellung #%d bestätigt"
+
+msgid "Orders"
+msgstr "Bestellungen"
+
+msgid "Our directions section can show a map from OpenStreetMap (OpenStreetMap Foundation, St John’s Innovation Centre, Cowley Road, Cambridge, CB4 0WS, United Kingdom). The map is only loaded after you click “Load map”. Only then is your IP address transferred to OpenStreetMap (Art. 6 (1) (a) GDPR)."
+msgstr "Im Bereich Anfahrt kann eine Karte von OpenStreetMap (OpenStreetMap Foundation, St John’s Innovation Centre, Cowley Road, Cambridge, CB4 0WS, Vereinigtes Königreich) angezeigt werden. Die Karte wird erst geladen, wenn Sie auf „Karte laden“ klicken. Erst dann wird Ihre IP-Adresse an OpenStreetMap übertragen (Art. 6 Abs. 1 lit. a DSGVO)."
+
+msgid "Payment"
+msgstr "Bezahlung"
+
+msgid "Payment on pickup / delivery"
+msgstr "Bezahlung bei Abholung / Lieferung"
+
+msgid "Payment: card on pickup / delivery"
+msgstr "Bezahlung: Karte bei Abholung / Lieferung"
+
+msgid "Payment: cash"
+msgstr "Bezahlung: bar"
+
+msgid "Phone"
+msgstr "Telefon"
+
+msgid "Pickup"
+msgstr "Abholung"
+
+msgid "Pickup or delivery"
+msgstr "Abholung oder Lieferung"
+
+msgid "Place order"
+msgstr "Bestellung absenden"
+
+msgid "Please agree to the processing of your data."
+msgstr "Bitte stimmen Sie der Verarbeitung Ihrer Daten zu."
+
+msgid "Please check your entries:"
+msgstr "Bitte prüfen Sie Ihre Angaben:"
+
+msgid "Please check your order:"
+msgstr "Bitte prüfen Sie Ihre Bestellung:"
+
+msgid "Please choose a date and a time when we are open."
+msgstr "Bitte wählen Sie ein Datum und eine Uhrzeit, zu der wir geöffnet haben."
+
+msgid "Please choose a valid time."
+msgstr "Bitte wählen Sie eine gültige Uhrzeit."
+
+msgid "Please choose at least one dish."
+msgstr "Bitte wählen Sie mindestens ein Gericht."
+
+msgid "Please choose the number of guests."
+msgstr "Bitte wählen Sie die Anzahl der Personen."
+
+msgid "Please enter a valid email address."
+msgstr "Bitte geben Sie eine gültige E-Mail-Adresse ein."
+
+msgid "Please enter your delivery address."
+msgstr "Bitte geben Sie Ihre Lieferadresse ein."
+
+msgid "Please enter your name."
+msgstr "Bitte geben Sie Ihren Namen ein."
+
+msgid "Please enter your phone number."
+msgstr "Bitte geben Sie Ihre Telefonnummer ein."
+
+msgid "Postcode"
+msgstr "PLZ"
+
+msgid "Preparation time in minutes"
+msgstr "Zubereitungszeit in Minuten"
+
+msgid "Received"
+msgstr "Eingegangen"
+
+msgid "Reservation"
+msgstr "Reservierung"
+
+msgid "Reservations"
+msgstr "Reservierungen"
+
+msgid "Reservations up to … days ahead"
+msgstr "Reservierungen bis … Tage im Voraus"
+
+msgid "Search orders"
+msgstr "Bestellungen suchen"
+
+msgid "Search reservations"
+msgstr "Reservierungen suchen"
+
+msgid "Send request"
+msgstr "Anfrage senden"
+
+msgid "Separated by commas, e.g. 1010, 1020, 1030. Empty = all."
+msgstr "Mit Komma getrennt, z. B. 1010, 1020, 1030. Leer = alle."
+
+msgid "Shortcodes: <code>[gastro_reservierung]</code> for the reservation form, <code>[gastro_bestellung]</code> for online ordering. With the theme \"Gastro-Vorlage\" they are added automatically."
+msgstr "Shortcodes: <code>[gastro_reservierung]</code> für das Reservierungsformular, <code>[gastro_bestellung]</code> für die Online-Bestellung. Mit dem Theme „Gastro-Vorlage“ werden sie automatisch eingebunden."
+
+msgid "Something went wrong. Please call us."
+msgstr "Etwas ist schiefgelaufen. Bitte rufen Sie uns an."
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Street and number"
+msgstr "Straße und Hausnummer"
+
+msgid "Table reservations"
+msgstr "Tischreservierung"
+
+msgid "Table reservations and online orders"
+msgstr "Tischreservierungen und Online-Bestellungen"
+
+msgid "Thank you for your order! You will receive a confirmation by email."
+msgstr "Danke für Ihre Bestellung! Sie erhalten eine Bestätigung per E-Mail."
+
+msgid "Thank you! We have received your request and will confirm it by email as soon as possible."
+msgstr "Danke! Wir haben Ihre Anfrage erhalten und bestätigen sie so bald wie möglich per E-Mail."
+
+msgid "The form has expired. Please try again."
+msgstr "Das Formular ist abgelaufen. Bitte versuchen Sie es erneut."
+
+msgid "The menu is not available yet."
+msgstr "Die Speisekarte ist noch nicht verfügbar."
+
+msgid "This option is not available."
+msgstr "Diese Option ist nicht verfügbar."
+
+msgid "This website does not use cookies for tracking or advertising. Technically necessary cookies are only set when you log in to the administration area."
+msgstr "Diese Website verwendet keine Cookies für Tracking oder Werbung. Technisch notwendige Cookies werden nur gesetzt, wenn Sie sich im Verwaltungsbereich anmelden."
+
+msgid "Time"
+msgstr "Uhrzeit"
+
+msgid "Time slots every … minutes"
+msgstr "Uhrzeiten alle … Minuten"
+
+msgid "Too many orders. Please call us."
+msgstr "Zu viele Bestellungen. Bitte rufen Sie uns an."
+
+msgid "Too many requests. Please call us."
+msgstr "Zu viele Anfragen. Bitte rufen Sie uns an."
+
+msgid "Total"
+msgstr "Summe"
+
+msgid "Type & time"
+msgstr "Art & Uhrzeit"
+
+msgid "Unfortunately we do not deliver to this postcode. You are welcome to pick up your order."
+msgstr "In dieses Gebiet liefern wir leider nicht. Gerne können Sie Ihre Bestellung abholen."
+
+msgid "Upcoming (by date)"
+msgstr "Kommende (nach Datum)"
+
+msgid "We are not taking online orders right now."
+msgstr "Derzeit nehmen wir keine Online-Bestellungen an."
+
+msgid "We are not taking online orders right now. You can order during our opening hours."
+msgstr "Derzeit nehmen wir keine Online-Bestellungen an. Bestellen können Sie während unserer Öffnungszeiten."
+
+msgid "We have received your reservation request"
+msgstr "Wir haben Ihre Reservierungsanfrage erhalten"
+
+msgid "When you reserve a table or place an order on this website, we process the details you enter (name, email address, phone number, date, time, number of guests, delivery address, ordered dishes and your message). We use this data only to process your reservation or order and to contact you about it (Art. 6 (1) (b) GDPR)."
+msgstr "Wenn Sie auf dieser Website einen Tisch reservieren oder bestellen, verarbeiten wir Ihre Angaben (Name, E-Mail-Adresse, Telefonnummer, Datum, Uhrzeit, Personenzahl, Lieferadresse, bestellte Gerichte und Ihre Nachricht). Wir verwenden diese Daten nur zur Bearbeitung Ihrer Reservierung oder Bestellung und um Sie dazu zu kontaktieren (Art. 6 Abs. 1 lit. b DSGVO)."
+
+msgid "You receive confirmations by email. We do not pass your data on to third parties. Reservations and orders are deleted automatically after 90 days, unless we are legally required to keep them longer (e.g. for tax purposes)."
+msgstr "Bestätigungen erhalten Sie per E-Mail. Wir geben Ihre Daten nicht an Dritte weiter. Reservierungen und Bestellungen werden nach 90 Tagen automatisch gelöscht, sofern wir sie nicht gesetzlich länger aufbewahren müssen (z. B. aus steuerlichen Gründen)."
+
+msgid "Your order"
+msgstr "Ihre Bestellung"
+
+msgid "Your order #%d"
+msgstr "Ihre Bestellung #%d"
+
+msgid "Your order is binding once we confirm it. You pay on pickup or delivery."
+msgstr "Ihre Bestellung wird mit unserer Bestätigung verbindlich. Sie bezahlen bei Abholung oder Lieferung."
+
+msgid "Your reservation is confirmed"
+msgstr "Ihre Reservierung ist bestätigt"
+
+msgid "Your reservation request"
+msgstr "Ihre Reservierungsanfrage"
+
+msgid "privacy policy"
+msgstr "Datenschutzerklärung"
+
+msgid "thank you for your order. We will confirm it shortly."
+msgstr "danke für Ihre Bestellung. Wir bestätigen sie in Kürze."
+
+msgid "thank you for your request. We will confirm it by email as soon as possible."
+msgstr "danke für Ihre Anfrage. Wir bestätigen sie so bald wie möglich per E-Mail."
+
+msgid "unfortunately we are fully booked at the requested time. Please call us, we will be happy to find another time."
+msgstr "leider sind wir zur gewünschten Zeit ausgebucht. Rufen Sie uns gerne an, wir finden einen anderen Termin."
+
+msgid "unfortunately we cannot fulfil your order. Please call us if you have any questions."
+msgstr "leider können wir Ihre Bestellung nicht ausführen. Bei Fragen rufen Sie uns bitte an."
+
+msgid "we are happy to confirm your reservation. We look forward to your visit!"
+msgstr "gerne bestätigen wir Ihre Reservierung. Wir freuen uns auf Ihren Besuch!"
+
+msgid "we have accepted your order and are preparing it now."
+msgstr "wir haben Ihre Bestellung angenommen und bereiten sie jetzt zu."
+

@@ -1,0 +1,416 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: Gastro-Vorlage 0.1.0\n"
+
+msgid "Accept"
+msgstr ""
+
+msgid "Accept online orders"
+msgstr ""
+
+msgid "Accept reservation requests"
+msgstr ""
+
+msgid "Accepted"
+msgstr ""
+
+msgid "As soon as possible"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Cancelled"
+msgstr ""
+
+msgid "Card"
+msgstr ""
+
+msgid "Cash"
+msgstr ""
+
+msgid "City"
+msgstr ""
+
+msgid "Closed on this day"
+msgstr ""
+
+msgid "Closing time (only without theme opening hours)"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Confirm or decline:"
+msgstr ""
+
+msgid "Confirmed"
+msgstr ""
+
+msgid "Cookies"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Date & time"
+msgstr ""
+
+msgid "Decline"
+msgstr ""
+
+msgid "Declined"
+msgstr ""
+
+msgid "Delivery"
+msgstr ""
+
+msgid "Delivery fee"
+msgstr ""
+
+msgid "Delivery postcodes"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Earliest pickup or delivery time from now."
+msgstr ""
+
+msgid "Earliest reservation … hours from now"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Email for new reservations and orders"
+msgstr ""
+
+msgid "Empty = email from the theme, otherwise the admin email."
+msgstr ""
+
+msgid "Empty or 0 = never free."
+msgstr ""
+
+msgid "For groups of more than %d people, please call us."
+msgstr ""
+
+msgid "Free delivery from"
+msgstr ""
+
+msgid "Gastro functions"
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "Guest"
+msgstr ""
+
+msgid "Guests"
+msgstr ""
+
+msgid "Hello %s,"
+msgstr ""
+
+msgid "I agree that my details are used to process my order. More in the %s."
+msgstr ""
+
+msgid "I agree that my details are used to process my reservation. More in the %s."
+msgstr ""
+
+msgid "Larger groups are asked to call."
+msgstr ""
+
+msgid "Last reservation … minutes before closing"
+msgstr ""
+
+msgid "Map"
+msgstr ""
+
+msgid "Mark completed"
+msgstr ""
+
+msgid "Maximum guests per request"
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "Message (optional)"
+msgstr ""
+
+msgid "Minimum order value for delivery"
+msgstr ""
+
+msgid "Minimum order value for delivery: %s"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "New"
+msgstr ""
+
+msgid "New order #%1$d (%2$s)"
+msgstr ""
+
+msgid "New reservation request: %1$s, %2$s, %3$d guests"
+msgstr ""
+
+msgid "No orders yet."
+msgstr ""
+
+msgid "No reservations yet."
+msgstr ""
+
+msgid "Not allowed."
+msgstr ""
+
+msgid "Note above the order form"
+msgstr ""
+
+msgid "Notes"
+msgstr ""
+
+msgid "Notes (optional)"
+msgstr ""
+
+msgid "Offer delivery"
+msgstr ""
+
+msgid "Offer pickup"
+msgstr ""
+
+msgid "Online ordering"
+msgstr ""
+
+msgid "Online reservations are currently not available. Please call us."
+msgstr ""
+
+msgid "Opening time (only without theme opening hours)"
+msgstr ""
+
+msgid "Order"
+msgstr ""
+
+msgid "Order #%d"
+msgstr ""
+
+msgid "Order #%d cancelled"
+msgstr ""
+
+msgid "Order #%d confirmed"
+msgstr ""
+
+msgid "Orders"
+msgstr ""
+
+msgid "Our directions section can show a map from OpenStreetMap (OpenStreetMap Foundation, St John’s Innovation Centre, Cowley Road, Cambridge, CB4 0WS, United Kingdom). The map is only loaded after you click “Load map”. Only then is your IP address transferred to OpenStreetMap (Art. 6 (1) (a) GDPR)."
+msgstr ""
+
+msgid "Payment"
+msgstr ""
+
+msgid "Payment on pickup / delivery"
+msgstr ""
+
+msgid "Payment: card on pickup / delivery"
+msgstr ""
+
+msgid "Payment: cash"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Pickup"
+msgstr ""
+
+msgid "Pickup or delivery"
+msgstr ""
+
+msgid "Place order"
+msgstr ""
+
+msgid "Please agree to the processing of your data."
+msgstr ""
+
+msgid "Please check your entries:"
+msgstr ""
+
+msgid "Please check your order:"
+msgstr ""
+
+msgid "Please choose a date and a time when we are open."
+msgstr ""
+
+msgid "Please choose a valid time."
+msgstr ""
+
+msgid "Please choose at least one dish."
+msgstr ""
+
+msgid "Please choose the number of guests."
+msgstr ""
+
+msgid "Please enter a valid email address."
+msgstr ""
+
+msgid "Please enter your delivery address."
+msgstr ""
+
+msgid "Please enter your name."
+msgstr ""
+
+msgid "Please enter your phone number."
+msgstr ""
+
+msgid "Postcode"
+msgstr ""
+
+msgid "Preparation time in minutes"
+msgstr ""
+
+msgid "Received"
+msgstr ""
+
+msgid "Reservation"
+msgstr ""
+
+msgid "Reservations"
+msgstr ""
+
+msgid "Reservations up to … days ahead"
+msgstr ""
+
+msgid "Search orders"
+msgstr ""
+
+msgid "Search reservations"
+msgstr ""
+
+msgid "Send request"
+msgstr ""
+
+msgid "Separated by commas, e.g. 1010, 1020, 1030. Empty = all."
+msgstr ""
+
+msgid "Shortcodes: <code>[gastro_reservierung]</code> for the reservation form, <code>[gastro_bestellung]</code> for online ordering. With the theme \"Gastro-Vorlage\" they are added automatically."
+msgstr ""
+
+msgid "Something went wrong. Please call us."
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Street and number"
+msgstr ""
+
+msgid "Table reservations"
+msgstr ""
+
+msgid "Table reservations and online orders"
+msgstr ""
+
+msgid "Thank you for your order! You will receive a confirmation by email."
+msgstr ""
+
+msgid "Thank you! We have received your request and will confirm it by email as soon as possible."
+msgstr ""
+
+msgid "The form has expired. Please try again."
+msgstr ""
+
+msgid "The menu is not available yet."
+msgstr ""
+
+msgid "This option is not available."
+msgstr ""
+
+msgid "This website does not use cookies for tracking or advertising. Technically necessary cookies are only set when you log in to the administration area."
+msgstr ""
+
+msgid "Time"
+msgstr ""
+
+msgid "Time slots every … minutes"
+msgstr ""
+
+msgid "Too many orders. Please call us."
+msgstr ""
+
+msgid "Too many requests. Please call us."
+msgstr ""
+
+msgid "Total"
+msgstr ""
+
+msgid "Type & time"
+msgstr ""
+
+msgid "Unfortunately we do not deliver to this postcode. You are welcome to pick up your order."
+msgstr ""
+
+msgid "Upcoming (by date)"
+msgstr ""
+
+msgid "We are not taking online orders right now."
+msgstr ""
+
+msgid "We are not taking online orders right now. You can order during our opening hours."
+msgstr ""
+
+msgid "We have received your reservation request"
+msgstr ""
+
+msgid "When you reserve a table or place an order on this website, we process the details you enter (name, email address, phone number, date, time, number of guests, delivery address, ordered dishes and your message). We use this data only to process your reservation or order and to contact you about it (Art. 6 (1) (b) GDPR)."
+msgstr ""
+
+msgid "You receive confirmations by email. We do not pass your data on to third parties. Reservations and orders are deleted automatically after 90 days, unless we are legally required to keep them longer (e.g. for tax purposes)."
+msgstr ""
+
+msgid "Your order"
+msgstr ""
+
+msgid "Your order #%d"
+msgstr ""
+
+msgid "Your order is binding once we confirm it. You pay on pickup or delivery."
+msgstr ""
+
+msgid "Your reservation is confirmed"
+msgstr ""
+
+msgid "Your reservation request"
+msgstr ""
+
+msgid "privacy policy"
+msgstr ""
+
+msgid "thank you for your order. We will confirm it shortly."
+msgstr ""
+
+msgid "thank you for your request. We will confirm it by email as soon as possible."
+msgstr ""
+
+msgid "unfortunately we are fully booked at the requested time. Please call us, we will be happy to find another time."
+msgstr ""
+
+msgid "unfortunately we cannot fulfil your order. Please call us if you have any questions."
+msgstr ""
+
+msgid "we are happy to confirm your reservation. We look forward to your visit!"
+msgstr ""
+
+msgid "we have accepted your order and are preparing it now."
+msgstr ""
+
