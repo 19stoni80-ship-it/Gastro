@@ -3,13 +3,16 @@
 import { createContext, useActionState, useContext, useEffect, useMemo, useState } from 'react';
 import { placeOrder } from '@/app/site-actions';
 import { formatPrice } from '@/lib/format';
-import type { Category, Texts } from '@/lib/site';
+import type { Category, Dish, Texts } from '@/lib/site';
+
+type LunchDay = { id: string; day: string; starter: string; dessert: string; price_cents: number; mains: { id: string; name: string }[] };
+export type LunchView = { today: LunchDay; week: LunchDay[]; from: string; to: string; orderableNow: boolean; showWeek: boolean; reserve: boolean };
 
 export type Ordering = { enabled: boolean; openNow: boolean; slots: string[]; delivery: boolean; feeCents: number; minCents: number; card: boolean; area: string } | null;
 
-type Props = { lang: 'de' | 'en'; t: Texts; categories: Category[]; ordering: Ordering; storageKey: string };
+type Props = { lang: 'de' | 'en'; t: Texts; categories: Category[]; ordering: Ordering; storageKey: string; lunch?: LunchView | null };
 
-function useCartState({ categories, ordering, storageKey }: Props) {
+function useCartState({ categories, ordering, storageKey, lunch, t }: Props) {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [mode, setMode] = useState<'pickup' | 'delivery'>('pickup');
   // Warenkorb im Browser merken, damit nichts verloren geht.
@@ -23,7 +26,14 @@ function useCartState({ categories, ordering, storageKey }: Props) {
     return next;
   });
   const clear = () => { setCart({}); localStorage.removeItem(storageKey); };
-  const allDishes = useMemo(() => categories.flatMap((c) => c.dishes), [categories]);
+  // Das Tagesmenü kommt als eigene Positionen dazu: „Tagesmenü: Hauptspeise“.
+  const allDishes = useMemo(() => {
+    const extra: Dish[] = lunch?.orderableNow ? lunch.today.mains.map((m) => ({
+      id: m.id, name: `${t.lunchMenu}: ${m.name}`, description: '', price_cents: lunch.today.price_cents, allergens: '',
+      vegetarian: false, vegan: false, spicy: false, number: null, image_path: null,
+    })) : [];
+    return [...categories.flatMap((c) => c.dishes), ...extra];
+  }, [categories, lunch, t]);
   const lines = allDishes.filter((d) => cart[d.id]).map((d) => ({ ...d, qty: cart[d.id] }));
   const count = lines.reduce((s, l) => s + l.qty, 0);
   const subtotal = lines.reduce((s, l) => s + l.qty * l.price_cents, 0);
@@ -199,5 +209,64 @@ export function CartBar() {
         <a className="gv-cartbar" href="#bestellen">
           <span>{count} {t.items} · {price(subtotal)}</span><strong>{t.toCart}</strong>
         </a>
+  );
+}
+
+/** „Heute Mittag“: Tagesmenü mit Wahl der Hauptspeise, direkt bestellbar; darunter auf Wunsch die Woche. */
+export function LunchSection() {
+  const { t, lang, lunch, cart, update, canOrder } = useCart();
+  if (!lunch) return null;
+  const m = lunch.today;
+  const price = formatPrice(m.price_cents, lang);
+  const order = canOrder && lunch.orderableNow;
+  const dayName = (d: string) => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'de-AT', { weekday: 'long', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
+  const week = lunch.showWeek ? lunch.week : [];
+  return (
+    <section id="mittag" className="gv-section gv-lunch" aria-labelledby="mittag-h">
+      <div className="gv-wrap">
+        <div className="gv-lunch__card">
+          <div className="gv-lunch__head">
+            <div>
+              <p className="gv-eyebrow">{t.lunchHours.replace('{from}', lunch.from).replace('{to}', lunch.to)}</p>
+              <h2 id="mittag-h" className="gv-h2">{t.lunchTitle}</h2>
+            </div>
+            <p className="gv-lunch__price">{price}</p>
+          </div>
+          {m.starter && <p className="gv-lunch__course">{m.starter}</p>}
+          {m.mains.length > 1 && <p className="gv-muted gv-small" style={{ margin: '4px 0 0' }}>{t.lunchChoose}</p>}
+          <ul className="gv-lunch__mains">
+            {m.mains.map((x) => (
+              <li key={x.id}>
+                <span className="gv-lunch__main">{x.name}</span>
+                {order && (cart[x.id] ? (
+                  <span className="gv-qty">
+                    <button type="button" onClick={() => update(x.id, -1)} aria-label={`${t.less}: ${x.name}`}>−</button>
+                    <span aria-live="polite">{cart[x.id]}</span>
+                    <button type="button" onClick={() => update(x.id, 1)} aria-label={`${t.more}: ${x.name}`}>+</button>
+                  </span>
+                ) : (
+                  <button type="button" className="gv-add" onClick={() => update(x.id, 1)} aria-label={`${t.add}: ${t.lunchMenu} ${x.name}`}>+</button>
+                ))}
+              </li>
+            ))}
+          </ul>
+          {m.dessert && <p className="gv-lunch__course">{m.dessert}</p>}
+          {lunch.reserve && <a className="gv-btn gv-btn--ghost" href="#reservieren">{t.lunchReserve}</a>}
+        </div>
+        {week.length > 1 && (
+          <div className="gv-lunch__week">
+            <h3 className="gv-h3">{t.lunchWeek}</h3>
+            <dl>
+              {week.map((d) => (
+                <div key={d.day} className={d.day === m.day ? 'is-today' : undefined}>
+                  <dt>{dayName(d.day)}{d.day === m.day ? ` · ${t.lunchToday}` : ''}</dt>
+                  <dd>{[d.starter, d.mains.map((x) => x.name).join(' / '), d.dessert].filter(Boolean).join(' · ')} <span className="gv-muted">{formatPrice(d.price_cents, lang)}</span></dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

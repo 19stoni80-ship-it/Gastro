@@ -3,7 +3,8 @@ import { maxOnlineSeats, tablesOf } from '@/lib/tables';
 import { notFound } from 'next/navigation';
 import { restaurantForRequest } from '@/lib/tenant';
 import { TEXT, styleVars, groupedHours, isOpenAt, loadSite, mediaUrl, pick, viennaNow, windowsFor, type Lang } from '@/lib/site';
-import { CartBar, CartProvider, MenuSection, OrderSection } from './MenuAndOrder';
+import { CartBar, CartProvider, LunchSection, MenuSection, OrderSection } from './MenuAndOrder';
+import { lunchForSite } from '@/lib/lunch';
 import { LAYOUTS, sectionOrder, type CustomSection, type SectionKey } from '@/lib/sections';
 import ReservationForm from './ReservationForm';
 import MapConsent from './MapConsent';
@@ -35,7 +36,7 @@ export default async function SitePage({ lang }: { lang: Lang }) {
   const s = r.settings;
   if (lang === 'en' && s.english === false) notFound();
   const t = TEXT[lang];
-  const [{ categories, hours, photos }, tables] = await Promise.all([loadSite(r, lang), tablesOf(r.id)]);
+  const [{ categories, hours, photos }, tables, lunchData] = await Promise.all([loadSite(r, lang), tablesOf(r.id), lunchForSite(r)]);
   const autoTables = tables.length > 0;
   const now = viennaNow();
   const closedToday = r.closed_on === now.date;
@@ -53,12 +54,12 @@ export default async function SitePage({ lang }: { lang: Lang }) {
 
   // Welche Abschnitte gibt es überhaupt (Inhalt vorhanden, nicht ausgeblendet)?
   const has: Record<SectionKey, boolean> = {
-    info: true, menu: categories.length > 0, order: ordering, about: !!about,
+    lunch: !!lunchData.today, info: true, menu: categories.length > 0, order: ordering, about: !!about,
     custom1: !!custom(s.custom1), custom2: !!custom(s.custom2), gallery: photos.length > 0, reserve, map: true,
   };
   const order = sectionOrder(s.section_order).filter((k) => has[k] && !hidden.has(k));
   const navFor: Partial<Record<SectionKey, [string, string]>> = {
-    menu: ['#speisekarte', t.menu], order: ['#bestellen', t.order], reserve: ['#reservieren', t.reserve],
+    lunch: ['#mittag', t.lunchMenu], menu: ['#speisekarte', t.menu], order: ['#bestellen', t.order], reserve: ['#reservieren', t.reserve],
     gallery: ['#fotos', t.gallery], map: ['#anfahrt', t.directions],
   };
   const nav = order.map((k) => navFor[k]).filter(Boolean) as [string, string][];
@@ -152,6 +153,7 @@ export default async function SitePage({ lang }: { lang: Lang }) {
           </div>
         </section>
     ),
+    lunch: <LunchSection />,
     menu: <MenuSection />,
     order: <OrderSection />,
     custom1: <CustomBlock id="abschnitt-1" c={custom(s.custom1)} lang={lang} band={false} />,
@@ -205,6 +207,7 @@ export default async function SitePage({ lang }: { lang: Lang }) {
         </section>
         <CartProvider
             lang={lang} t={t} storageKey={`gv-cart-${r.slug}`}
+            lunch={lunchData.today && !hidden.has('lunch') ? { ...lunchData, today: lunchData.today, showWeek: s.lunch_week !== false, reserve } : null}
             categories={categories.map((c) => ({ ...c, dishes: c.dishes.map((d) => ({ ...d, image_path: d.image_path ? mediaUrl(d.image_path) : null })) }))}
             ordering={ordering ? {
               enabled: true,

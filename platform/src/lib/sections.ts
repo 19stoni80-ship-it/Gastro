@@ -1,5 +1,6 @@
 // Abschnitte der Restaurant-Website: Reihenfolge und Sichtbarkeit stellt der Wirt unter „Seite“ ein.
 export const SECTIONS = [
+  { key: 'lunch', label: 'Tagesmenü „Heute Mittag“', hint: 'Einträge unter Heute → Tagesmenü' },
   { key: 'info', label: 'Infoleiste', hint: 'Öffnungszeit heute, Adresse, Telefon' },
   { key: 'menu', label: 'Speisekarte', hint: '' },
   { key: 'order', label: 'Online-Bestellung', hint: 'Aus = keine Bestellungen über die Website' },
@@ -22,7 +23,9 @@ export type CustomSection = {
 /** Gespeicherte Reihenfolge, neue Abschnitte hinten angehängt. */
 export function sectionOrder(saved?: string[]): SectionKey[] {
   const keep = (saved ?? []).filter(isSectionKey);
-  return [...new Set([...keep, ...SECTIONS.map((s) => s.key)])] as SectionKey[];
+  // Das Tagesmenü kam später dazu: ohne eigene Einstellung steht es ganz oben.
+  const front: SectionKey[] = keep.includes('lunch') ? [] : ['lunch'];
+  return [...new Set([...front, ...keep, ...SECTIONS.map((s) => s.key)])] as SectionKey[];
 }
 
 /** Gestaltung der Website: A Bildstark, B Hell und klar, C Elegant. */

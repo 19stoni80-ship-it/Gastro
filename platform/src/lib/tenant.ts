@@ -12,8 +12,8 @@ export type Settings = {
   hours_note?: string; hours_note_en?: string;
   hero_photo?: string;
   reservations?: boolean;      // Tischreservierung anbieten (Standard: ja)
-  max_guests?: number;
-  res_duration_min?: number;   // so lange ist ein Tisch pro Reservierung belegt (Standard: 120)         // größte Gruppe online (Standard: 10)
+  max_guests?: number;         // größte Gruppe online ohne Tische (Standard: 10)
+  res_duration_min?: number;   // so lange ist ein Tisch pro Reservierung belegt (Standard: 120)
   ordering?: boolean;          // Online-Bestellung anbieten (Standard: ja)
   delivery?: boolean;          // auch Lieferung (Standard: nein, nur Abholung)
   delivery_fee_cents?: number;
@@ -27,6 +27,9 @@ export type Settings = {
   hidden_sections?: string[];  // ausgeblendete Abschnitte
   custom1?: CustomSection; custom2?: CustomSection;
   accent?: string;             // eigene Akzentfarbe (#RRGGBB), leer = Farbe des Stils
+  lunch_from?: string;         // Tagesmenü gilt ab (Standard 11:00)
+  lunch_to?: string;           // Tagesmenü gilt bis (Standard 14:00), danach ausgeblendet
+  lunch_week?: boolean;        // ganze Woche auf der Website zeigen (Standard: ja)
 };
 
 export type Restaurant = {

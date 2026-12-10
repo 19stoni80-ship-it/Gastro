@@ -4,6 +4,7 @@ import { pool, query } from '@/lib/db';
 import { appUrl, clientIp, tooManyAttempts } from '@/lib/auth';
 import { sendMail } from '@/lib/mail';
 import { restaurantForRequest, type Restaurant } from '@/lib/tenant';
+import { lunchFrom, lunchTo } from '@/lib/lunch';
 import { bookTable, freeTimes, maxOnlineSeats, tableLabel, tablesOf } from '@/lib/tables';
 import { TEXT, formatPrice, isOpenAt, toMinutes, viennaNow, weekdayOf, windowsFor, type Hour, type Lang } from '@/lib/site';
 
@@ -135,6 +136,7 @@ const ERR_ORD = {
   de: {
     empty: 'Ihre Bestellung ist leer.', missing: 'Bitte füllen Sie alle Pflichtfelder aus.', email: 'Bitte prüfen Sie die E-Mail-Adresse.',
     phone: 'Bitte prüfen Sie die Telefonnummer.', changed: 'Ein Gericht ist gerade nicht verfügbar. Bitte prüfen Sie Ihre Bestellung.',
+    lunchTime: 'Das Tagesmenü gibt es nur von {from} bis {to} Uhr. Bitte wählen Sie eine Abholzeit in dieser Zeit.',
     closed: 'Online-Bestellungen nehmen wir während der Öffnungszeiten an.', time: 'Bitte wählen Sie eine Uhrzeit innerhalb der heutigen Öffnungszeiten, mindestens 20 Minuten ab jetzt.',
     min: 'Der Mindestbestellwert für Lieferung ist', noDelivery: 'Wir liefern derzeit nicht.', busy: 'Zu viele Bestellungen. Bitte rufen Sie uns an.',
     noCard: 'Kartenzahlung ist hier leider nicht möglich.',
@@ -142,6 +144,7 @@ const ERR_ORD = {
   en: {
     empty: 'Your order is empty.', missing: 'Please fill in all required fields.', email: 'Please check the email address.',
     phone: 'Please check the phone number.', changed: 'A dish is currently unavailable. Please check your order.',
+    lunchTime: 'The lunch menu is only available from {from} to {to}. Please choose a time in that window.',
     closed: 'We accept online orders during opening hours.', time: 'Please choose a time within today’s opening hours, at least 20 minutes from now.',
     min: 'The minimum order for delivery is', noDelivery: 'We do not deliver at the moment.', busy: 'Too many orders. Please give us a call.',
     noCard: 'Card payment is not available here.',
@@ -199,6 +202,18 @@ export async function placeOrder(_: SiteFormState, fd: FormData): Promise<SiteFo
     'SELECT id, name, number, price_cents FROM dishes WHERE restaurant_id = $1 AND available AND id = ANY($2::uuid[])',
     [r.id, lines.map((l) => l.id)],
   );
+  // Tagesmenü-Positionen: nur das heutige Menü, und nur für eine Zeit innerhalb der Mittagszeit.
+  const rest = lines.map((l) => l.id).filter((id) => !dishes.some((d) => d.id === id));
+  if (rest.length) {
+    const { rows: mains } = await query<{ id: string; name: string; price_cents: number }>(
+      `SELECT x.id, $3 || ': ' || x.name AS name, m.price_cents FROM daily_menu_mains x JOIN daily_menus m ON m.id = x.menu_id
+        WHERE m.restaurant_id = $1 AND m.day = $4 AND x.id = ANY($2::uuid[])`, [r.id, rest, TEXT.de.lunchMenu, now.date]);
+    const at = wanted ? toMinutes(wanted) : now.minutes;
+    if (mains.length && (at < toMinutes(lunchFrom(r)) || at > toMinutes(lunchTo(r)))) {
+      return back(e.lunchTime.replace('{from}', lunchFrom(r)).replace('{to}', lunchTo(r)));
+    }
+    dishes.push(...mains.map((x) => ({ ...x, number: null })));
+  }
   if (dishes.length !== new Set(lines.map((l) => l.id)).size) return back(e.changed);
   const items = lines.map((l) => {
     const d = dishes.find((x) => x.id === l.id)!;

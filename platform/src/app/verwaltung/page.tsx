@@ -2,6 +2,7 @@ import { adminContext } from '@/lib/admin';
 import { query } from '@/lib/db';
 import { formatPrice } from '@/lib/format';
 import { viennaNow } from '@/lib/site';
+import { menusBetween } from '@/lib/lunch';
 import AdminHeader from '@/components/admin/AdminHeader';
 import { orderStatus, reservationStatus } from './actions';
 
@@ -101,6 +102,7 @@ function ResCard({ r }: { r: Res }) {
 
 export default async function Today() {
   const { restaurant, rid } = await adminContext();
+  const lunchP = menusBetween(rid, viennaNow().date, viennaNow().date).then((m) => m[0] ?? null);
   const [orders, res, done] = await Promise.all([
     query<Order>(
       `SELECT id, number, mode, status, total_cents, payment, items, customer,
@@ -122,6 +124,7 @@ export default async function Today() {
       `SELECT count(*)::int AS n, coalesce(sum(total_cents), 0)::int AS sum FROM orders
         WHERE restaurant_id = $1 AND status = 'done' AND (created_at AT TIME ZONE 'Europe/Vienna')::date = (now() AT TIME ZONE 'Europe/Vienna')::date`, [rid]),
   ]);
+  const lunch = await lunchP;
   const newOrders = orders.rows.filter((o) => o.status === 'new');
   const activeOrders = orders.rows.filter((o) => o.status !== 'new');
   const newRes = res.rows.filter((r) => r.status === 'new');
@@ -136,6 +139,11 @@ export default async function Today() {
           {openCount === 0 ? 'Alles erledigt. Neues erscheint hier von selbst.' : `${openCount} ${openCount === 1 ? 'Anfrage wartet' : 'Anfragen warten'} auf Sie.`}
         </p>
         {restaurant.closed_on === viennaNow().date && <p className="a-hint">Heute ist auf der Website „geschlossen“ eingestellt. Ändern unter Zeiten.</p>}
+        {!restaurant.settings.hidden_sections?.includes('lunch') && <a className="a-card a-today-lunch" href="/verwaltung/tagesmenue" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <span className="a-kind" style={{ color: 'var(--muted)' }}>Tagesmenü heute</span>
+          {lunch ? <span><strong>{lunch.mains.map((m) => m.name).join(' · ')}</strong>{lunch.starter ? <><br /><span className="muted small">mit {lunch.starter}{lunch.dessert ? ` und ${lunch.dessert}` : ''}</span></> : null}</span>
+            : <span className="muted">Noch nichts eingetragen. <span style={{ color: 'var(--accent)', fontWeight: 600 }}>Jetzt eintragen ›</span></span>}
+        </a>}
         {newOrders.map((o) => <OrderCard key={o.id} o={o} />)}
         {newRes.map((r) => <ResCard key={r.id} r={r} />)}
         {activeOrders.length > 0 && <h2>Bestellungen in Arbeit</h2>}

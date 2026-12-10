@@ -79,3 +79,10 @@ details.a-more > div { display: flex; flex-direction: column; gap: 14px; }
 .a-dphoto__ctl { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .a-dphoto__pick { cursor: pointer; display: inline-flex; align-items: center; }
 .a-dphoto__pick:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.a-lunchday { border: 1px solid var(--line); margin: 0; min-width: 0; }
+.a-lunchday.is-today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.a-lunchday:disabled { opacity: .55; }
+.a-lunchday__h { font-weight: 700; font-size: 17px; padding: 0 6px; }
+.a-lunchday [aria-invalid] { border-color: #B3261E; }
+.a-today-lunch { display: flex; flex-direction: column; gap: 4px; }
