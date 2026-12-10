@@ -12,7 +12,8 @@ export type Settings = {
   hours_note?: string; hours_note_en?: string;
   hero_photo?: string;
   reservations?: boolean;      // Tischreservierung anbieten (Standard: ja)
-  max_guests?: number;         // größte Gruppe online (Standard: 10)
+  max_guests?: number;
+  res_duration_min?: number;   // so lange ist ein Tisch pro Reservierung belegt (Standard: 120)         // größte Gruppe online (Standard: 10)
   ordering?: boolean;          // Online-Bestellung anbieten (Standard: ja)
   delivery?: boolean;          // auch Lieferung (Standard: nein, nur Abholung)
   delivery_fee_cents?: number;

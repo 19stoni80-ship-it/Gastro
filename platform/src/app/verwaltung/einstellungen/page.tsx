@@ -37,6 +37,10 @@ export default async function More({ searchParams }: { searchParams: Promise<Rec
           <span className="a-item__t"><span className="a-item__n">Abschnitte der Website ›</span><small>Ein- und ausblenden, Reihenfolge, 2 eigene Abschnitte</small></span>
         </a>
 
+        <a className="a-item" href="/verwaltung/tische" style={{ textDecoration: 'none' }}>
+          <span className="a-item__t"><span className="a-item__n">Tische und Reservierung ›</span><small>Tische eintragen, dann vergibt die Website sie automatisch</small></span>
+        </a>
+
         <h2>Angaben zum Restaurant</h2>
         <form action={saveInfo} className="a-card a-form">
           <F name="kind" label="Art des Lokals (klein über dem Namen)" value={s.kind} placeholder="z. B. Pizzeria · Holzofen" />
@@ -66,7 +70,7 @@ export default async function More({ searchParams }: { searchParams: Promise<Rec
         <h2>Reservierung und Bestellung</h2>
         <form action={saveOptions} className="a-card a-form">
           <p className="muted small">Reservierung oder Bestellung ganz abschalten: unter „Abschnitte der Website“ ausblenden.</p>
-          <F name="max_guests" label="Größte Gruppe, die online reservieren kann" value={String(s.max_guests ?? 10)} type="number" />
+          <F name="max_guests" label="Größte Gruppe, die online reservieren kann (nur ohne eingetragene Tische)" value={String(s.max_guests ?? 10)} type="number" />
           <label className="a-check"><input type="checkbox" name="card_payment" defaultChecked={s.card_payment !== false} /> Kartenzahlung vor Ort möglich</label>
           <label className="a-check"><input type="checkbox" name="delivery" defaultChecked={!!s.delivery} /> Wir liefern auch</label>
           <div className="grid2">

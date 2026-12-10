@@ -4,6 +4,7 @@ import { pool, query } from '@/lib/db';
 import { appUrl, clientIp, tooManyAttempts } from '@/lib/auth';
 import { sendMail } from '@/lib/mail';
 import { restaurantForRequest, type Restaurant } from '@/lib/tenant';
+import { bookTable, freeTimes, maxOnlineSeats, tableLabel, tablesOf } from '@/lib/tables';
 import { TEXT, formatPrice, isOpenAt, toMinutes, viennaNow, weekdayOf, windowsFor, type Hour, type Lang } from '@/lib/site';
 
 export type SiteFormState = { error?: string; ok?: string; values?: Record<string, string> };
@@ -38,12 +39,14 @@ const ERR_RES = {
     missing: 'Bitte füllen Sie alle Pflichtfelder aus.', email: 'Bitte prüfen Sie die E-Mail-Adresse.', phone: 'Bitte prüfen Sie die Telefonnummer.',
     past: 'Bitte wählen Sie einen Zeitpunkt in der Zukunft.', far: 'Online können Sie bis zu 90 Tage im Voraus reservieren.',
     closed: 'Zu dieser Zeit haben wir leider geschlossen. Bitte wählen Sie eine andere Uhrzeit.',
+    full: 'Zu dieser Zeit ist leider kein passender Tisch mehr frei. Bitte wählen Sie eine andere Uhrzeit oder rufen Sie uns an.',
     guests: 'Für diese Gruppengröße rufen Sie uns bitte an.', busy: 'Zu viele Anfragen. Bitte versuchen Sie es später noch einmal.',
   },
   en: {
     missing: 'Please fill in all required fields.', email: 'Please check the email address.', phone: 'Please check the phone number.',
     past: 'Please choose a time in the future.', far: 'Online bookings are possible up to 90 days ahead.',
     closed: 'We are closed at that time. Please choose another time.',
+    full: 'Sorry, no suitable table is free at that time. Please choose another time or give us a call.',
     guests: 'For a group of this size please give us a call.', busy: 'Too many requests. Please try again later.',
   },
 };
@@ -79,6 +82,29 @@ export async function reserveTable(_: SiteFormState, fd: FormData): Promise<Site
 
   const ip = await clientIp();
   if (await tooManyAttempts(`res:${ip}`, 10, 60)) return back(e.busy);
+
+  // Mit eingetragenen Tischen: Tisch automatisch vergeben und sofort bestätigen.
+  const tables = await tablesOf(r.id);
+  if (tables.length) {
+    if (guests > maxOnlineSeats(tables)) return back(e.guests);
+    const booked = await bookTable(r, { date, time, guests, name, email, phone, note, lang, source: 'web' });
+    if (!booked) return back(e.full);
+    const when = new Intl.DateTimeFormat('de-AT', { dateStyle: 'full' }).format(new Date(date + 'T12:00:00Z')) + `, ${time} Uhr`;
+    const whenGuest = lang === 'en'
+      ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'full' }).format(new Date(date + 'T12:00:00Z')) + `, ${time}`
+      : when;
+    await notifyRestaurant(r, `Neue Reservierung: ${guests} Pers., ${when}, ${tableLabel(booked.table)}`,
+      `Automatisch bestätigt über die Website:\n\n${when}\n${guests} Personen · ${tableLabel(booked.table)}\n${name}\nTelefon: ${phone}\nE-Mail: ${email}${note ? `\nAnmerkung: ${note}` : ''}\n\nAbsagen können Sie unter „Heute“.`, email);
+    await sendMail({
+      to: email,
+      subject: lang === 'en' ? `Your table at ${r.name} is confirmed` : `Ihr Tisch bei ${r.name} ist bestätigt`,
+      text: lang === 'en'
+        ? `Hello ${name},\n\nyour table for ${guests} on ${whenGuest} is confirmed. We look forward to seeing you!\nIf your plans change, please let us know.\n\n${r.name}${r.settings.phone ? `\n${r.settings.phone}` : ''}`
+        : `Guten Tag ${name},\n\nIhr Tisch für ${guests} Personen am ${when} ist bestätigt. Wir freuen uns auf Sie!\nFalls etwas dazwischenkommt, geben Sie uns bitte Bescheid.\n\n${r.name}${r.settings.phone ? `\n${r.settings.phone}` : ''}`,
+      replyTo: r.settings.email,
+    });
+    return { ok: TEXT[lang].resConfirmed };
+  }
 
   await query(
     `INSERT INTO reservations (restaurant_id, starts_at, guests, name, email, phone, note, lang)
@@ -226,4 +252,17 @@ export async function placeOrder(_: SiteFormState, fd: FormData): Promise<SiteFo
   });
 
   return { ok: t.orderThanks, number };
+}
+
+/* ---------------- Freie Uhrzeiten für die Reservierung ---------------- */
+
+export async function availableTimes(date: string, guests: number): Promise<{ times: string[]; tooBig?: boolean }> {
+  const r = await restaurantForRequest();
+  if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isInteger(guests) || guests < 1 || guests > 50) return { times: [] };
+  const tables = await tablesOf(r.id);
+  if (guests > maxOnlineSeats(tables)) return { times: [], tooBig: true };
+  const now = viennaNow();
+  const max = new Date(); max.setDate(max.getDate() + 90);
+  if (date < now.date || date > max.toISOString().slice(0, 10)) return { times: [] };
+  return { times: await freeTimes(r, await hoursOf(r), date, guests) };
 }

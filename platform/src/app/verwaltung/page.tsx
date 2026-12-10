@@ -13,7 +13,7 @@ type Order = {
   customer: { name: string; phone: string; street?: string; city?: string; note?: string };
   wanted: string | null; created: string; day: string;
 };
-type Res = { id: string; status: string; guests: number; name: string; phone: string; note: string; day: string; time: string; today: boolean };
+type Res = { id: string; status: string; guests: number; name: string; phone: string; note: string; day: string; time: string; today: boolean; tnum: number | null; tseats: number | null; source: string };
 
 const eur = (c: number) => formatPrice(c, 'de');
 const dayLabel = (d: string) => new Intl.DateTimeFormat('de-AT', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(d + 'T12:00:00Z'));
@@ -72,8 +72,9 @@ function ResCard({ r }: { r: Res }) {
         <span className="muted small">{r.today ? 'Heute' : dayLabel(r.day)}</span>
       </div>
       <div className="a-big">{r.time} Uhr · {r.guests} {r.guests === 1 ? 'Person' : 'Personen'}</div>
+      {r.tnum && <p className="a-status">Tisch {r.tnum} ({r.tseats} Plätze){r.source === 'phone' ? ' · Telefon' : ''}</p>}
       <p className="muted">
-        {r.name} · <a href={`tel:${r.phone.replace(/[^\d+]/g, '')}`}>{r.phone}</a>
+        {r.name}{r.phone && <> · <a href={`tel:${r.phone.replace(/[^\d+]/g, '')}`}>{r.phone}</a></>}
         {r.note && <><br />„{r.note}“</>}
       </p>
       {isNew ? (
@@ -82,7 +83,18 @@ function ResCard({ r }: { r: Res }) {
           <button className="a-yes" name="step" value="confirm">Bestätigen</button>
           <button className="a-no" name="step" value="decline">Absagen</button>
         </form>
-      ) : <p className="a-status a-status--ok">✓ Bestätigt</p>}
+      ) : (
+        <div className="a-row">
+          <p className="a-status a-status--ok">✓ Bestätigt</p>
+          <details>
+            <summary className="small" style={{ cursor: 'pointer', minHeight: 32, display: 'flex', alignItems: 'center' }}>Absagen …</summary>
+            <form action={reservationStatus} style={{ marginTop: 6 }}>
+              <input type="hidden" name="id" value={r.id} />
+              <button className="a-small a-small--danger" name="step" value="decline">Ja, absagen{r.source === 'web' ? ' (Gast bekommt Mail)' : ''}</button>
+            </form>
+          </details>
+        </div>
+      )}
     </div>
   );
 }
@@ -98,12 +110,12 @@ export default async function Today() {
          FROM orders WHERE restaurant_id = $1 AND (status = 'new' OR (status = 'accepted' AND created_at > now() - interval '18 hours'))
         ORDER BY status = 'new' DESC, coalesce(wanted_at, created_at)`, [rid]),
     query<Res>(
-      `SELECT id, status, guests, name, phone, note,
+      `SELECT res.id, status, guests, name, phone, note, source, t.number AS tnum, t.seats AS tseats,
               to_char(starts_at AT TIME ZONE 'Europe/Vienna', 'YYYY-MM-DD') AS day,
               to_char(starts_at AT TIME ZONE 'Europe/Vienna', 'HH24:MI') AS time,
               (starts_at AT TIME ZONE 'Europe/Vienna')::date = (now() AT TIME ZONE 'Europe/Vienna')::date AS today
-         FROM reservations
-        WHERE restaurant_id = $1 AND starts_at > now() - interval '2 hours'
+         FROM reservations res LEFT JOIN restaurant_tables t ON t.id = res.table_id
+        WHERE res.restaurant_id = $1 AND starts_at > now() - interval '2 hours'
           AND (status = 'new' OR (status = 'confirmed' AND (starts_at AT TIME ZONE 'Europe/Vienna')::date <= (now() AT TIME ZONE 'Europe/Vienna')::date + 7))
         ORDER BY status = 'new' DESC, starts_at`, [rid]),
     query<{ n: number; sum: number }>(
@@ -129,6 +141,10 @@ export default async function Today() {
         {activeOrders.length > 0 && <h2>Bestellungen in Arbeit</h2>}
         {activeOrders.map((o) => <OrderCard key={o.id} o={o} />)}
         <h2>Reservierungen der nächsten 7 Tage</h2>
+        <div className="a-btns">
+          <a className="a-small" href="/verwaltung/plan">Tagesplan</a>
+          <a className="a-small" href="/verwaltung/reservierung">+ Reservierung eintragen</a>
+        </div>
         {confirmed.length ? confirmed.map((r) => <ResCard key={r.id} r={r} />) : <p className="a-empty">Noch keine bestätigten Reservierungen.</p>}
         {done.rows[0].n > 0 && <p className="muted small">Heute erledigt: {done.rows[0].n} Bestellungen, {eur(done.rows[0].sum)}.</p>}
       </main>

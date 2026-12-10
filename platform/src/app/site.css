@@ -295,3 +295,14 @@ html:has(.gv-site) { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .gv-layout-elegant .gv-dish__price { font-family: var(--gv-font-head); font-weight: 400; font-size: 21px; }
 .gv-layout-elegant .gv-allergen-note { text-align: center; margin: 28px auto 0; }
 .gv-layout-elegant .gv-card, .gv-layout-elegant .gv-gallery img, .gv-layout-elegant .gv-map { border-radius: 0; }
+
+/* Freie Uhrzeiten bei der Reservierung */
+.gv-times { border: 0; padding: 0; margin: 0; }
+.gv-times legend { font-weight: 600; font-size: 15px; padding: 0; margin-bottom: 8px; }
+.gv-times__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.gv-times__list[aria-busy="true"] { opacity: .5; }
+.gv-time { position: relative; }
+.gv-time input { position: absolute; opacity: 0; inset: 0; }
+.gv-time span { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--gv-line); border-radius: 10px; background: var(--gv-bg); font-weight: 600; cursor: pointer; }
+.gv-time input:checked + span { background: var(--gv-accent); border-color: var(--gv-accent); color: var(--gv-accent-ink); }
+.gv-time input:focus-visible + span { outline: 3px solid var(--gv-accent); outline-offset: 2px; }

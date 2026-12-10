@@ -6,6 +6,7 @@ import { getSession, setActingRestaurant } from '@/lib/auth';
 import { adminContext } from '@/lib/admin';
 import { one } from '@/lib/db';
 import { sendMail } from '@/lib/mail';
+import { bookTable } from '@/lib/tables';
 
 export async function backToPlatform() {
   const s = await getSession();
@@ -57,12 +58,14 @@ export async function orderStatus(fd: FormData) {
 export async function reservationStatus(fd: FormData) {
   const { restaurant: r, rid } = await adminContext();
   const to = fd.get('step') === 'confirm' ? 'confirmed' : 'declined';
-  const res = await one<{ name: string; email: string; guests: number; lang: string; day: string; time: string }>(
-    `UPDATE reservations SET status = $3 WHERE id = $1 AND restaurant_id = $2 AND status <> $3
-     RETURNING name, email, guests, lang,
-       to_char(starts_at AT TIME ZONE 'Europe/Vienna', 'YYYY-MM-DD') AS day, to_char(starts_at AT TIME ZONE 'Europe/Vienna', 'HH24:MI') AS time`,
+  const res = await one<{ name: string; email: string; guests: number; lang: string; day: string; time: string; was: string }>(
+    `UPDATE reservations r SET status = $3 FROM (SELECT id, status AS was FROM reservations WHERE id = $1) old
+      WHERE r.id = old.id AND r.restaurant_id = $2 AND r.status <> $3
+     RETURNING r.name, r.email, r.guests, r.lang, old.was,
+       to_char(r.starts_at AT TIME ZONE 'Europe/Vienna', 'YYYY-MM-DD') AS day, to_char(r.starts_at AT TIME ZONE 'Europe/Vienna', 'HH24:MI') AS time`,
     [id(fd), rid, to]);
-  if (res) {
+  if (res && res.email) {
+    const cancelled = res.was === 'confirmed' && to === 'declined';
     const en = res.lang === 'en';
     const date = new Intl.DateTimeFormat(en ? 'en-GB' : 'de-AT', { dateStyle: 'full' }).format(new Date(res.day + 'T12:00:00Z'));
     const when = en ? `${date}, ${res.time}` : `${date}, ${res.time} Uhr`;
@@ -70,11 +73,30 @@ export async function reservationStatus(fd: FormData) {
     await sendMail({
       to: res.email,
       replyTo: r.settings.email,
-      subject: en ? `Your table at ${r.name}: ${ok ? 'confirmed' : 'not available'}` : `Ihr Tisch bei ${r.name}: ${ok ? 'bestätigt' : 'leider nicht möglich'}`,
+      subject: en ? `Your table at ${r.name}: ${ok ? 'confirmed' : cancelled ? 'cancelled' : 'not available'}` : `Ihr Tisch bei ${r.name}: ${ok ? 'bestätigt' : cancelled ? 'abgesagt' : 'leider nicht möglich'}`,
       text: en
-        ? `Hello ${res.name},\n\n${ok ? `your table for ${res.guests} on ${when} is confirmed. We look forward to seeing you!` : `unfortunately we are fully booked on ${when}. Please choose another time or give us a call.`}\n\n${r.name}${r.settings.phone ? `\n${r.settings.phone}` : ''}`
-        : `Guten Tag ${res.name},\n\n${ok ? `Ihr Tisch für ${res.guests} Personen am ${when} ist bestätigt. Wir freuen uns auf Sie!` : `am ${when} sind wir leider ausgebucht. Bitte wählen Sie eine andere Zeit oder rufen Sie uns an.`}\n\n${r.name}${r.settings.phone ? `\n${r.settings.phone}` : ''}`,
+        ? `Hello ${res.name},\n\n${ok ? `your table for ${res.guests} on ${when} is confirmed. We look forward to seeing you!` : cancelled ? `unfortunately we have to cancel your reservation on ${when}. We apologise. Please give us a call.` : `unfortunately we are fully booked on ${when}. Please choose another time or give us a call.`}\n\n${r.name}${r.settings.phone ? `\n${r.settings.phone}` : ''}`
+        : `Guten Tag ${res.name},\n\n${ok ? `Ihr Tisch für ${res.guests} Personen am ${when} ist bestätigt. Wir freuen uns auf Sie!` : cancelled ? `Ihre Reservierung am ${when} müssen wir leider absagen. Bitte entschuldigen Sie, rufen Sie uns gerne an.` : `am ${when} sind wir leider ausgebucht. Bitte wählen Sie eine andere Zeit oder rufen Sie uns an.`}\n\n${r.name}${r.settings.phone ? `\n${r.settings.phone}` : ''}`,
     });
   }
   revalidatePath('/verwaltung', 'layout');
+}
+
+/* ---------- Reservierung von Hand eintragen (z. B. Telefon) ---------- */
+
+export type PhoneResState = { error?: string; values?: Record<string, string>; offerWithout?: boolean };
+
+export async function addPhoneReservation(_: PhoneResState, fd: FormData): Promise<PhoneResState> {
+  const { restaurant: r } = await adminContext();
+  const f = (k: string, max = 200) => String(fd.get(k) ?? '').trim().slice(0, max);
+  const values = { date: f('date', 10), time: f('time', 5), guests: f('guests', 3), name: f('name', 100), phone: f('phone', 30), note: f('note', 500) };
+  const guests = Number(values.guests);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date) || !/^\d{2}:\d{2}$/.test(values.time) || !values.name || !(guests >= 1 && guests <= 200)) {
+    return { error: 'Bitte Datum, Uhrzeit, Personen und Name ausfüllen.', values };
+  }
+  const withoutTable = fd.get('without_table') === 'on';
+  const booked = await bookTable(r, { ...values, guests, email: '', lang: 'de', source: 'phone', withoutTable });
+  if (!booked) return { error: 'Zu dieser Zeit ist kein passender Tisch frei.', values, offerWithout: true };
+  revalidatePath('/verwaltung', 'layout'); revalidatePath('/'); revalidatePath('/en');
+  redirect(`/verwaltung/plan?tag=${values.date}&eingetragen=1`);
 }

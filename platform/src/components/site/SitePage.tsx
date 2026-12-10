@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { maxOnlineSeats, tablesOf } from '@/lib/tables';
 import { notFound } from 'next/navigation';
 import { restaurantForRequest } from '@/lib/tenant';
 import { TEXT, styleVars, groupedHours, isOpenAt, loadSite, mediaUrl, pick, viennaNow, windowsFor, type Lang } from '@/lib/site';
@@ -34,7 +35,8 @@ export default async function SitePage({ lang }: { lang: Lang }) {
   const s = r.settings;
   if (lang === 'en' && s.english === false) notFound();
   const t = TEXT[lang];
-  const { categories, hours, photos } = await loadSite(r, lang);
+  const [{ categories, hours, photos }, tables] = await Promise.all([loadSite(r, lang), tablesOf(r.id)]);
+  const autoTables = tables.length > 0;
   const now = viennaNow();
   const closedToday = r.closed_on === now.date;
   const { rows: hourRows, todayText } = groupedHours(hours, lang, now.weekday);
@@ -42,7 +44,7 @@ export default async function SitePage({ lang }: { lang: Lang }) {
   const address = [s.street, s.city].filter(Boolean).join(', ');
   const base = lang === 'en' ? '/en' : '/';
   const hidden = new Set(s.hidden_sections ?? []);
-  const reserve = s.reservations !== false && !hidden.has('reserve');
+  const reserve = s.reservations !== false && !hidden.has('reserve') && (!autoTables || maxOnlineSeats(tables) > 0);
   const ordering = s.ordering !== false && categories.length > 0 && !hidden.has('order');
   const max = new Date(); max.setDate(max.getDate() + 90);
   const about = pick(lang, s.about, s.about_en);
@@ -112,11 +114,11 @@ export default async function SitePage({ lang }: { lang: Lang }) {
             <div className="gv-wrap gv-split">
               <div className="gv-split__side">
                 <h2 className="gv-h2">{t.bookTable}</h2>
-                <p className="gv-muted">{t.resIntro}</p>
+                <p className="gv-muted">{autoTables ? t.resIntroAuto : t.resIntro}</p>
                 {s.phone && <p><a className="gv-btn gv-btn--ghost" href={`tel:${s.phone.replace(/[^\d+]/g, '')}`}>{t.call}: {s.phone}</a></p>}
               </div>
               <div className="gv-split__main">
-                <ReservationForm lang={lang} t={t} minDate={now.date} maxDate={max.toISOString().slice(0, 10)} maxGuests={s.max_guests ?? 10} />
+                <ReservationForm lang={lang} t={t} minDate={now.date} maxDate={max.toISOString().slice(0, 10)} maxGuests={autoTables ? maxOnlineSeats(tables) : s.max_guests ?? 10} auto={autoTables} />
               </div>
             </div>
           </section>
