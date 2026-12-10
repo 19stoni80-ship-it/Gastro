@@ -1,7 +1,7 @@
 import 'server-only';
 import { query } from './db';
 import type { Restaurant } from './tenant';
-import { contrast, inkOn, isHex } from './color';
+import { contrast, inkOn, isHex, paletteFromBg, readableAccent } from './color';
 
 export type Lang = 'de' | 'en';
 export const TZ = 'Europe/Vienna';
@@ -25,16 +25,19 @@ export const PRESETS: Record<string, Preset> = {
   modern: { label: 'Modern / neutral', bg: '#FFFFFF', surface: '#F5F5F4', ink: '#1C1917', muted: '#57534E', line: '#E7E5E4', accent: '#C2410C', accentInk: '#FFFFFF', font: 'sans' },
 };
 
-/** Eigene Akzentfarbe nur, wenn sie auf dem Hintergrund gut sichtbar ist. */
-export function accentFor(style: string, accent?: string) {
-  const p = PRESETS[style] ?? PRESETS.pizzeria;
-  if (isHex(accent) && contrast(accent, p.bg) >= 3) return { accent, accentInk: inkOn(accent) };
-  return { accent: p.accent, accentInk: p.accentInk };
+/** Farben eines Stils, optional mit eigenem Hintergrund und eigener Akzentfarbe. */
+export function palette(style: string, bgColor?: string, accentColor?: string) {
+  const base = PRESETS[style] ?? PRESETS.pizzeria;
+  const p = { ...base, ...(isHex(bgColor) ? paletteFromBg(bgColor) : {}) };
+  // Akzentfarbe des Stils passt evtl. nicht zum eigenen Hintergrund: dann lesbare Ersatzfarbe.
+  let accent = isHex(accentColor) && contrast(accentColor, p.bg) >= 3 ? accentColor : base.accent;
+  if (contrast(accent, p.bg) < 3) accent = readableAccent(accent, p.bg);
+  return { ...p, accent, accentInk: inkOn(accent) };
 }
 
-export function styleVars(style: string, accentColor?: string): React.CSSProperties {
-  const p = PRESETS[style] ?? PRESETS.pizzeria;
-  const { accent, accentInk } = accentFor(style, accentColor);
+export function styleVars(style: string, bgColor?: string, accentColor?: string): React.CSSProperties {
+  const p = palette(style, bgColor, accentColor);
+  const { accent, accentInk } = p;
   return {
     '--gv-bg': p.bg, '--gv-surface': p.surface, '--gv-ink': p.ink, '--gv-muted': p.muted, '--gv-line': p.line,
     '--gv-accent': accent, '--gv-accent-ink': accentInk, '--gv-font-head': FONT_STACKS[p.font],

@@ -1,7 +1,9 @@
+import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
 import { restaurantForRequest } from '@/lib/tenant';
 import { TEXT, styleVars, groupedHours, isOpenAt, loadSite, mediaUrl, pick, viennaNow, windowsFor, type Lang } from '@/lib/site';
-import MenuAndOrder from './MenuAndOrder';
+import { CartBar, CartProvider, MenuSection, OrderSection } from './MenuAndOrder';
+import { sectionOrder, type CustomSection, type SectionKey } from '@/lib/sections';
 import ReservationForm from './ReservationForm';
 import MapConsent from './MapConsent';
 import NavToggle from './NavToggle';
@@ -39,22 +41,123 @@ export default async function SitePage({ lang }: { lang: Lang }) {
   const openNow = !closedToday && isOpenAt(hours, now.weekday, now.minutes);
   const address = [s.street, s.city].filter(Boolean).join(', ');
   const base = lang === 'en' ? '/en' : '/';
-  const reserve = s.reservations !== false;
-  const ordering = s.ordering !== false && categories.length > 0;
+  const hidden = new Set(s.hidden_sections ?? []);
+  const reserve = s.reservations !== false && !hidden.has('reserve');
+  const ordering = s.ordering !== false && categories.length > 0 && !hidden.has('order');
   const max = new Date(); max.setDate(max.getDate() + 90);
   const about = pick(lang, s.about, s.about_en);
   const english = s.english !== false;
+  const custom = (c?: CustomSection) => c && (c.title || c.text) && (!c.until || c.until >= now.date) ? c : null;
 
-  const nav = [
-    categories.length > 0 && ['#speisekarte', t.menu],
-    ordering && ['#bestellen', t.order],
-    reserve && ['#reservieren', t.reserve],
-    photos.length > 0 && ['#fotos', t.gallery],
-    ['#anfahrt', t.directions],
-  ].filter(Boolean) as [string, string][];
+  // Welche Abschnitte gibt es überhaupt (Inhalt vorhanden, nicht ausgeblendet)?
+  const has: Record<SectionKey, boolean> = {
+    info: true, menu: categories.length > 0, order: ordering, about: !!about,
+    custom1: !!custom(s.custom1), custom2: !!custom(s.custom2), gallery: photos.length > 0, reserve, map: true,
+  };
+  const order = sectionOrder(s.section_order).filter((k) => has[k] && !hidden.has(k));
+  const navFor: Partial<Record<SectionKey, [string, string]>> = {
+    menu: ['#speisekarte', t.menu], order: ['#bestellen', t.order], reserve: ['#reservieren', t.reserve],
+    gallery: ['#fotos', t.gallery], map: ['#anfahrt', t.directions],
+  };
+  const nav = order.map((k) => navFor[k]).filter(Boolean) as [string, string][];
+
+  const blocks: Record<SectionKey, React.ReactNode> = {
+    info: (
+        <section className="gv-info gv-band" aria-label={t.hours}>
+          <div className="gv-wrap gv-info__grid">
+            <div className="gv-info__item">
+              <Icon d={CLOCK} />
+              <p style={{ margin: 0 }}>
+                <span className="gv-info__label">{openNow ? t.openNow : closedToday || todayText === t.closed ? t.closedToday : t.closedNow}</span>
+                {closedToday ? t.closed : todayText}
+              </p>
+            </div>
+            {address && (
+              <div className="gv-info__item">
+                <Icon d={PIN} />
+                <p style={{ margin: 0 }}><span className="gv-info__label">{t.address}</span>{order.includes('map') ? <a href="#anfahrt">{address}</a> : address}</p>
+              </div>
+            )}
+            {s.phone && (
+              <div className="gv-info__item">
+                <Icon d={PHONE} />
+                <p style={{ margin: 0 }}><span className="gv-info__label">{t.phone}</span><a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`}>{s.phone}</a></p>
+              </div>
+            )}
+          </div>
+        </section>
+    ),
+    about: (
+          <section id="ueber-uns" className="gv-section">
+            <div className="gv-wrap gv-content">
+              <h2 className="gv-h2">{t.about}</h2>
+              {about.split(/\r?\n\s*\r?\n/).map((p, i) => <p key={i}>{p}</p>)}
+            </div>
+          </section>
+    ),
+    gallery: (
+          <section id="fotos" className="gv-section">
+            <div className="gv-wrap">
+              <h2 className="gv-h2">{t.gallery}</h2>
+              <ul className="gv-gallery">
+                {photos.map((p) => (
+                  <li key={p.path}><img src={mediaUrl(p.path)} alt={p.caption} loading="lazy" /></li>
+                ))}
+              </ul>
+            </div>
+          </section>
+    ),
+    reserve: (
+          <section id="reservieren" className="gv-section gv-band">
+            <div className="gv-wrap gv-split">
+              <div className="gv-split__side">
+                <h2 className="gv-h2">{t.bookTable}</h2>
+                <p className="gv-muted">{t.resIntro}</p>
+                {s.phone && <p><a className="gv-btn gv-btn--ghost" href={`tel:${s.phone.replace(/[^\d+]/g, '')}`}>{t.call}: {s.phone}</a></p>}
+              </div>
+              <div className="gv-split__main">
+                <ReservationForm lang={lang} t={t} minDate={now.date} maxDate={max.toISOString().slice(0, 10)} maxGuests={s.max_guests ?? 10} />
+              </div>
+            </div>
+          </section>
+    ),
+    map: (
+        <section id="anfahrt" className="gv-section">
+          <div className="gv-wrap gv-split">
+            <div className="gv-split__side">
+              <h2 className="gv-h2">{t.directions}</h2>
+              <address className="gv-address">
+                {s.street && <>{s.street}<br /></>}
+                {s.city && <>{s.city}<br /></>}
+                {s.phone && <><a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`}>{s.phone}</a><br /></>}
+                {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
+              </address>
+              <h3 className="gv-h3">{t.hours}</h3>
+              <dl className="gv-hours">
+                {hourRows.map((h) => (
+                  <div key={h.label} className={'gv-hours__row' + (h.today ? ' is-today' : '')}>
+                    <dt>{h.label}</dt><dd>{h.hours}</dd>
+                  </div>
+                ))}
+              </dl>
+              {pick(lang, s.hours_note, s.hours_note_en) && <p className="gv-muted">{pick(lang, s.hours_note, s.hours_note_en)}</p>}
+            </div>
+            <div className="gv-split__main">
+              <div className={'gv-map' + (address ? '' : ' gv-map--empty')}>
+                {address ? <MapConsent address={`${r.name}, ${address}`} t={t} lang={lang} /> : <p>{t.directions}</p>}
+              </div>
+            </div>
+          </div>
+        </section>
+    ),
+    menu: <MenuSection />,
+    order: <OrderSection />,
+    custom1: <CustomBlock id="abschnitt-1" c={custom(s.custom1)} lang={lang} band={false} />,
+    custom2: <CustomBlock id="abschnitt-2" c={custom(s.custom2)} lang={lang} band />,
+  };
 
   return (
-    <div className="gv-site" lang={lang} style={styleVars(r.style, s.accent)}>
+    <div className="gv-site" lang={lang} style={styleVars(r.style, s.bg, s.accent)}>
       <a className="gv-skip" href="#inhalt">{lang === 'en' ? 'Skip to content' : 'Zum Inhalt springen'}</a>
       <header className="gv-header">
         <div className="gv-wrap gv-header__inner">
@@ -86,7 +189,7 @@ export default async function SitePage({ lang }: { lang: Lang }) {
               {pick(lang, s.tagline, s.tagline_en) && <p className="gv-hero__lead">{pick(lang, s.tagline, s.tagline_en)}</p>}
               <div className="gv-actions">
                 {reserve && <a className="gv-btn gv-btn--lg" href="#reservieren">{t.bookTable}</a>}
-                {categories.length > 0 && <a className="gv-btn gv-btn--lg gv-btn--ghost" href="#speisekarte">{t.viewMenu}</a>}
+                {order.includes('menu') && <a className="gv-btn gv-btn--lg gv-btn--ghost" href="#speisekarte">{t.viewMenu}</a>}
               </div>
             </div>
             <div className="gv-hero__media">
@@ -98,33 +201,7 @@ export default async function SitePage({ lang }: { lang: Lang }) {
             </div>
           </div>
         </section>
-
-        <section className="gv-info gv-band" aria-label={t.hours}>
-          <div className="gv-wrap gv-info__grid">
-            <div className="gv-info__item">
-              <Icon d={CLOCK} />
-              <p style={{ margin: 0 }}>
-                <span className="gv-info__label">{openNow ? t.openNow : closedToday || todayText === t.closed ? t.closedToday : t.closedNow}</span>
-                {closedToday ? t.closed : todayText}
-              </p>
-            </div>
-            {address && (
-              <div className="gv-info__item">
-                <Icon d={PIN} />
-                <p style={{ margin: 0 }}><span className="gv-info__label">{t.address}</span><a href="#anfahrt">{address}</a></p>
-              </div>
-            )}
-            {s.phone && (
-              <div className="gv-info__item">
-                <Icon d={PHONE} />
-                <p style={{ margin: 0 }}><span className="gv-info__label">{t.phone}</span><a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`}>{s.phone}</a></p>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {categories.length > 0 && (
-          <MenuAndOrder
+        <CartProvider
             lang={lang} t={t} storageKey={`gv-cart-${r.slug}`}
             categories={categories.map((c) => ({ ...c, dishes: c.dishes.map((d) => ({ ...d, image_path: d.image_path ? mediaUrl(d.image_path) : null })) }))}
             ordering={ordering ? {
@@ -134,73 +211,10 @@ export default async function SitePage({ lang }: { lang: Lang }) {
               delivery: !!s.delivery, feeCents: s.delivery_fee_cents ?? 0, minCents: s.min_order_cents ?? 0,
               card: s.card_payment !== false, area: pick(lang, s.delivery_area, s.delivery_area_en),
             } : null}
-          />
-        )}
-
-        {about && (
-          <section id="ueber-uns" className="gv-section">
-            <div className="gv-wrap gv-content">
-              <h2 className="gv-h2">{t.about}</h2>
-              {about.split(/\r?\n\s*\r?\n/).map((p, i) => <p key={i}>{p}</p>)}
-            </div>
-          </section>
-        )}
-
-        {photos.length > 0 && (
-          <section id="fotos" className="gv-section">
-            <div className="gv-wrap">
-              <h2 className="gv-h2">{t.gallery}</h2>
-              <ul className="gv-gallery">
-                {photos.map((p) => (
-                  <li key={p.path}><img src={mediaUrl(p.path)} alt={p.caption} loading="lazy" /></li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
-
-        {reserve && (
-          <section id="reservieren" className="gv-section gv-band">
-            <div className="gv-wrap gv-split">
-              <div className="gv-split__side">
-                <h2 className="gv-h2">{t.bookTable}</h2>
-                <p className="gv-muted">{t.resIntro}</p>
-                {s.phone && <p><a className="gv-btn gv-btn--ghost" href={`tel:${s.phone.replace(/[^\d+]/g, '')}`}>{t.call}: {s.phone}</a></p>}
-              </div>
-              <div className="gv-split__main">
-                <ReservationForm lang={lang} t={t} minDate={now.date} maxDate={max.toISOString().slice(0, 10)} maxGuests={s.max_guests ?? 10} />
-              </div>
-            </div>
-          </section>
-        )}
-
-        <section id="anfahrt" className="gv-section">
-          <div className="gv-wrap gv-split">
-            <div className="gv-split__side">
-              <h2 className="gv-h2">{t.directions}</h2>
-              <address className="gv-address">
-                {s.street && <>{s.street}<br /></>}
-                {s.city && <>{s.city}<br /></>}
-                {s.phone && <><a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`}>{s.phone}</a><br /></>}
-                {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
-              </address>
-              <h3 className="gv-h3">{t.hours}</h3>
-              <dl className="gv-hours">
-                {hourRows.map((h) => (
-                  <div key={h.label} className={'gv-hours__row' + (h.today ? ' is-today' : '')}>
-                    <dt>{h.label}</dt><dd>{h.hours}</dd>
-                  </div>
-                ))}
-              </dl>
-              {pick(lang, s.hours_note, s.hours_note_en) && <p className="gv-muted">{pick(lang, s.hours_note, s.hours_note_en)}</p>}
-            </div>
-            <div className="gv-split__main">
-              <div className={'gv-map' + (address ? '' : ' gv-map--empty')}>
-                {address ? <MapConsent address={`${r.name}, ${address}`} t={t} lang={lang} /> : <p>{t.directions}</p>}
-              </div>
-            </div>
-          </div>
-        </section>
+          >
+          {order.map((k) => <Fragment key={k}>{blocks[k]}</Fragment>)}
+          <CartBar />
+        </CartProvider>
       </main>
 
       <footer className="gv-footer">
@@ -220,5 +234,27 @@ export default async function SitePage({ lang }: { lang: Lang }) {
         </div>
       </footer>
     </div>
+  );
+}
+
+/** Eigener Abschnitt des Wirts: Überschrift, Text, Foto und Knopf. */
+function CustomBlock({ id, c, lang, band }: { id: string; c: CustomSection | null; lang: Lang; band: boolean }) {
+  if (!c) return null;
+  const title = pick(lang, c.title, c.title_en);
+  const text = pick(lang, c.text, c.text_en);
+  const label = pick(lang, c.button_label, c.button_label_en);
+  const url = c.button_url?.trim();
+  const href = url && (/^(https?:|mailto:)/.test(url) ? url : /^[+\d][\d\s/()-]{5,}$/.test(url) ? `tel:${url.replace(/[^\d+]/g, '')}` : url.startsWith('#') ? url : `https://${url}`);
+  return (
+    <section id={id} className={'gv-section' + (band ? ' gv-band' : '')}>
+      <div className={'gv-wrap' + (c.image ? ' gv-split' : '')}>
+        <div className={c.image ? 'gv-split__main gv-content' : 'gv-content'}>
+          {title && <h2 className="gv-h2">{title}</h2>}
+          {text && text.split(/\r?\n\s*\r?\n/).map((p, i) => <p key={i} style={{ whiteSpace: 'pre-line' }}>{p}</p>)}
+          {label && href && <div className="gv-actions"><a className="gv-btn gv-btn--lg" href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a></div>}
+        </div>
+        {c.image && <div className="gv-split__side"><img className="gv-hero__img" src={mediaUrl(c.image)} alt="" loading="lazy" /></div>}
+      </div>
+    </section>
   );
 }

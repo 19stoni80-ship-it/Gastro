@@ -1,50 +1,52 @@
 'use client';
 
-import { useActionState, useEffect, useMemo, useState } from 'react';
+import { createContext, useActionState, useContext, useEffect, useMemo, useState } from 'react';
 import { placeOrder } from '@/app/site-actions';
 import { formatPrice } from '@/lib/format';
 import type { Category, Texts } from '@/lib/site';
 
-type Props = {
-  lang: 'de' | 'en';
-  t: Texts;
-  categories: Category[];
-  ordering: { enabled: boolean; openNow: boolean; slots: string[]; delivery: boolean; feeCents: number; minCents: number; card: boolean; area: string } | null;
-  storageKey: string;
-};
+export type Ordering = { enabled: boolean; openNow: boolean; slots: string[]; delivery: boolean; feeCents: number; minCents: number; card: boolean; area: string } | null;
 
-export default function MenuAndOrder({ lang, t, categories, ordering, storageKey }: Props) {
-  const [active, setActive] = useState(categories[0]?.id);
+type Props = { lang: 'de' | 'en'; t: Texts; categories: Category[]; ordering: Ordering; storageKey: string };
+
+function useCartState({ categories, ordering, storageKey }: Props) {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [mode, setMode] = useState<'pickup' | 'delivery'>('pickup');
-  const [state, action, pending] = useActionState(placeOrder, {});
-  const price = (c: number) => formatPrice(c, lang);
-  const canOrder = !!ordering?.enabled && (ordering.openNow || ordering.slots.length > 0);
-
   // Warenkorb im Browser merken, damit nichts verloren geht.
   useEffect(() => {
     try { setCart(JSON.parse(localStorage.getItem(storageKey) || '{}')); } catch { /* leer */ }
   }, [storageKey]);
-  useEffect(() => {
-    if (state.ok) { setCart({}); localStorage.removeItem(storageKey); }
-  }, [state.ok, storageKey]);
   const update = (id: string, delta: number) => setCart((c) => {
     const next = { ...c, [id]: Math.max(0, Math.min(50, (c[id] || 0) + delta)) };
     if (!next[id]) delete next[id];
     localStorage.setItem(storageKey, JSON.stringify(next));
     return next;
   });
-
+  const clear = () => { setCart({}); localStorage.removeItem(storageKey); };
   const allDishes = useMemo(() => categories.flatMap((c) => c.dishes), [categories]);
   const lines = allDishes.filter((d) => cart[d.id]).map((d) => ({ ...d, qty: cart[d.id] }));
   const count = lines.reduce((s, l) => s + l.qty, 0);
   const subtotal = lines.reduce((s, l) => s + l.qty * l.price_cents, 0);
   const fee = mode === 'delivery' ? ordering?.feeCents ?? 0 : 0;
   const belowMin = mode === 'delivery' && subtotal < (ordering?.minCents ?? 0);
-  const v = state.values ?? {};
+  const canOrder = !!ordering?.enabled && (ordering.openNow || ordering.slots.length > 0);
+  return { cart, update, clear, mode, setMode, lines, count, subtotal, fee, belowMin, canOrder };
+}
 
+const Ctx = createContext<(Props & ReturnType<typeof useCartState>) | null>(null);
+const useCart = () => useContext(Ctx)!;
+
+/** Hält den Warenkorb für Speisekarte, Bestellung und Leiste unten, egal in welcher Reihenfolge die Abschnitte stehen. */
+export function CartProvider(props: Props & { children: React.ReactNode }) {
+  const state = useCartState(props);
+  return <Ctx.Provider value={{ ...props, ...state }}>{props.children}</Ctx.Provider>;
+}
+
+export function MenuSection() {
+  const { t, lang, categories, cart, update, canOrder } = useCart();
+  const [active, setActive] = useState(categories[0]?.id);
+  const price = (c: number) => formatPrice(c, lang);
   return (
-    <>
       <section id="speisekarte" className="gv-section">
         <div className="gv-wrap">
           <h2 className="gv-h2">{t.menu}</h2>
@@ -94,8 +96,17 @@ export default function MenuAndOrder({ lang, t, categories, ordering, storageKey
           <p className="gv-allergen-note">{t.allergenNote}</p>
         </div>
       </section>
+  );
+}
 
-      {ordering?.enabled && (
+export function OrderSection() {
+  const { t, lang, ordering, update, clear, mode, setMode, lines, subtotal, fee, belowMin, canOrder } = useCart();
+  const [state, action, pending] = useActionState(placeOrder, {});
+  useEffect(() => { if (state.ok) clear(); }, [state.ok]); // eslint-disable-line react-hooks/exhaustive-deps
+  const price = (c: number) => formatPrice(c, lang);
+  const v = state.values ?? {};
+  if (!ordering?.enabled) return null;
+  return (
         <section id="bestellen" className="gv-section gv-band">
           <div className="gv-wrap gv-split">
             <div className="gv-split__side">
@@ -177,13 +188,16 @@ export default function MenuAndOrder({ lang, t, categories, ordering, storageKey
             </div>
           </div>
         </section>
-      )}
+  );
+}
 
-      {canOrder && count > 0 && !state.ok && (
+export function CartBar() {
+  const { t, lang, canOrder, count, subtotal } = useCart();
+  const price = (c: number) => formatPrice(c, lang);
+  if (!canOrder || count === 0) return null;
+  return (
         <a className="gv-cartbar" href="#bestellen">
           <span>{count} {t.items} · {price(subtotal)}</span><strong>{t.toCart}</strong>
         </a>
-      )}
-    </>
   );
 }

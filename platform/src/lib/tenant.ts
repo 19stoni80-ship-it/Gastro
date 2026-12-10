@@ -1,6 +1,7 @@
 import 'server-only';
 import { headers } from 'next/headers';
 import { one } from './db';
+import type { CustomSection } from './sections';
 
 /** Frei einstellbare Angaben eines Restaurants (Spalte restaurants.settings). Felder mit _en sind die englische Fassung. */
 export type Settings = {
@@ -19,6 +20,10 @@ export type Settings = {
   delivery_area?: string; delivery_area_en?: string;
   card_payment?: boolean;      // Kartenzahlung vor Ort möglich (Standard: ja)
   english?: boolean;           // englische Seite anbieten (Standard: ja)
+  bg?: string;                 // eigene Hintergrundfarbe (#RRGGBB)
+  section_order?: string[];    // Reihenfolge der Abschnitte
+  hidden_sections?: string[];  // ausgeblendete Abschnitte
+  custom1?: CustomSection; custom2?: CustomSection;
   accent?: string;             // eigene Akzentfarbe (#RRGGBB), leer = Farbe des Stils
 };
 

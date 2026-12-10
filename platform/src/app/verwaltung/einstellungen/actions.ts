@@ -28,9 +28,9 @@ export async function saveOptions(fd: FormData) {
   const on = (k: string) => fd.get(k) === 'on';
   const guests = Math.min(50, Math.max(1, Number(fd.get('max_guests')) || 10));
   await updateSettings(rid, {
-    reservations: on('reservations'),
+    reservations: true,   // Ein/Aus jetzt über „Abschnitte der Website“
+    ordering: true,
     max_guests: guests,
-    ordering: on('ordering'),
     delivery: on('delivery'),
     card_payment: on('card_payment'),
     delivery_fee_cents: parsePrice(fd.get('delivery_fee') || '0') ?? 0,
@@ -48,9 +48,13 @@ export async function saveLook(fd: FormData) {
   if (!PRESETS[style]) redirect('/verwaltung/einstellungen?fehler=stil#aussehen');
   const own = fd.get('own_color') === 'on';
   const accent = field(fd, 'accent', 7);
-  if (own && (!isHex(accent) || contrast(accent, PRESETS[style].bg) < 3)) redirect('/verwaltung/einstellungen?fehler=farbe#aussehen');
+  const ownBg = fd.get('own_bg') === 'on';
+  const bg = field(fd, 'bg', 7);
+  if (ownBg && !isHex(bg)) redirect('/verwaltung/einstellungen?fehler=farbe#aussehen');
+  const bgEff = ownBg ? bg : PRESETS[style].bg;
+  if (own && (!isHex(accent) || contrast(accent, bgEff) < 3)) redirect('/verwaltung/einstellungen?fehler=farbe#aussehen');
   await query('UPDATE restaurants SET style = $2 WHERE id = $1', [rid, style]);
-  await updateSettings(rid, { accent: own ? accent : '' });
+  await updateSettings(rid, { accent: own ? accent : '', bg: ownBg ? bg.toUpperCase() : '' });
   refresh();
   redirect('/verwaltung/einstellungen?gespeichert=aussehen#aussehen');
 }

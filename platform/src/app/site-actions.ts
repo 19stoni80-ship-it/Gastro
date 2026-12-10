@@ -56,7 +56,7 @@ export async function reserveTable(_: SiteFormState, fd: FormData): Promise<Site
 
   if (str(fd, 'website')) return { ok: TEXT[lang].resThanks }; // Spam-Falle: unsichtbares Feld wurde ausgefüllt
   const r = await restaurantForRequest();
-  if (!r || r.settings.reservations === false) return back(e.missing);
+  if (!r || r.settings.reservations === false || r.settings.hidden_sections?.includes('reserve')) return back(e.missing);
 
   const { date, time, name, email, phone, note } = values;
   const guests = Number(values.guests);
@@ -135,7 +135,7 @@ export async function placeOrder(_: SiteFormState, fd: FormData): Promise<SiteFo
   if (str(fd, 'website')) return back(e.busy);
 
   const r = await restaurantForRequest();
-  if (!r || r.settings.ordering === false) return back(e.closed);
+  if (!r || r.settings.ordering === false || r.settings.hidden_sections?.includes('order')) return back(e.closed);
 
   let lines: OrderLine[];
   try {

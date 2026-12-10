@@ -1,24 +1,29 @@
 'use client';
 
 import { useState } from 'react';
-import { contrast, inkOn } from '@/lib/color';
+import { contrast, inkOn, paletteFromBg, readableAccent } from '@/lib/color';
 
 type Preset = { key: string; label: string; bg: string; surface: string; ink: string; muted: string; accent: string; accentInk: string; font: string };
 
-/** Stil und Akzentfarbe wählen, mit Vorschau, wie die Website aussieht. */
-export default function LookPicker({ presets, style, accent, name }: { presets: Preset[]; style: string; accent: string; name: string }) {
+/** Stil, Hintergrund und Akzentfarbe wählen, mit Vorschau, wie die Website aussieht. */
+export default function LookPicker({ presets, style, accent, bg, name }: { presets: Preset[]; style: string; accent: string; bg: string; name: string }) {
   const [sel, setSel] = useState(style);
   const [own, setOwn] = useState(!!accent);
-  const [color, setColor] = useState(accent || presets.find((p) => p.key === style)?.accent || '#B3261E');
-  const p = presets.find((x) => x.key === sel) ?? presets[0];
+  const [ownBg, setOwnBg] = useState(!!bg);
+  const base = presets.find((x) => x.key === sel) ?? presets[0];
+  const [color, setColor] = useState(accent || base.accent);
+  const [bgColor, setBgColor] = useState(bg || base.bg);
+  const p = { ...base, ...(ownBg ? paletteFromBg(bgColor) : {}) };
   const ok = !own || contrast(color, p.bg) >= 3;
-  const a = own && ok ? color : p.accent;
-  const aInk = own && ok ? inkOn(color) : p.accentInk;
+  let a = own && ok ? color : base.accent;
+  if (contrast(a, p.bg) < 3) a = readableAccent(a, p.bg);
+  const aInk = inkOn(a);
+  const dark = contrast(p.bg, '#FFFFFF') > contrast(p.bg, '#000000');
 
   return (
     <>
       <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <legend style={{ fontWeight: 600, fontSize: 15, marginBottom: 8 }}>Stil</legend>
+        <legend style={{ fontWeight: 600, fontSize: 15, marginBottom: 8 }}>Stil (Schrift und Grundfarben)</legend>
         {presets.map((x) => (
           <label key={x.key} className="a-item" style={{ cursor: 'pointer', background: x.bg, color: x.ink, borderColor: sel === x.key ? 'var(--ink)' : undefined, borderWidth: sel === x.key ? 2 : 1 }}>
             <input type="radio" name="style" value={x.key} checked={sel === x.key} onChange={() => setSel(x.key)} style={{ width: 22, height: 22 }} />
@@ -28,6 +33,15 @@ export default function LookPicker({ presets, style, accent, name }: { presets: 
         ))}
       </fieldset>
 
+      <label className="a-check"><input type="checkbox" name="own_bg" checked={ownBg} onChange={(e) => setOwnBg(e.target.checked)} /> Eigene Hintergrundfarbe</label>
+      {ownBg && (
+        <div className="a-row" style={{ justifyContent: 'flex-start' }}>
+          <input type="color" name="bg" value={bgColor} onChange={(e) => setBgColor(e.target.value)} aria-label="Hintergrundfarbe wählen"
+            style={{ width: 64, height: 48, border: '1px solid var(--field)', borderRadius: 10, padding: 2, background: '#fff' }} />
+          <span className="muted small">Schrift, Kästen und Linien passen sich automatisch an.</span>
+        </div>
+      )}
+
       <label className="a-check"><input type="checkbox" name="own_color" checked={own} onChange={(e) => setOwn(e.target.checked)} /> Eigene Farbe für Knöpfe und Akzente</label>
       {own && (
         <div className="a-row" style={{ justifyContent: 'flex-start' }}>
@@ -36,11 +50,12 @@ export default function LookPicker({ presets, style, accent, name }: { presets: 
           <span className="muted small">{color.toUpperCase()}</span>
         </div>
       )}
-      {own && !ok && <p className="notice notice--error" role="alert">Diese Farbe ist auf dem Hintergrund schlecht zu sehen. Bitte eine {p.key === 'asia' ? 'hellere' : 'dunklere'} Farbe wählen.</p>}
+      {own && !ok && <p className="notice notice--error" role="alert">Diese Farbe ist auf dem Hintergrund schlecht zu sehen. Bitte eine {dark ? 'hellere' : 'dunklere'} Farbe wählen.</p>}
 
       <div aria-label="Vorschau" style={{ background: p.bg, color: p.ink, border: '1px solid var(--line)', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: p.muted }}>Vorschau</span>
-        <strong style={{ fontFamily: p.font, fontSize: 24 }}>{name}</strong>
+        <strong style={{ fontFamily: base.font, fontSize: 24 }}>{name}</strong>
+        <span style={{ color: p.muted, fontSize: 15 }}>Kurzer Text in der zweiten Schriftfarbe.</span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <span style={{ background: a, color: aInk, borderRadius: 8, padding: '10px 16px', fontWeight: 700 }}>Tisch reservieren</span>
           <span style={{ border: `2px solid ${p.ink}`, borderRadius: 8, padding: '8px 14px', fontWeight: 600 }}>Speisekarte</span>

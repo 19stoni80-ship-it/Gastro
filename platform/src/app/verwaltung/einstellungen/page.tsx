@@ -30,8 +30,12 @@ export default async function More({ searchParams }: { searchParams: Promise<Rec
       <AdminHeader restaurant={r.name} title="Mehr" />
       <main className="a-main">
         {sp.gespeichert && <p className="notice notice--ok" role="status">Gespeichert. Die Website zeigt die Änderung sofort.</p>}
-        {sp.fehler === 'farbe' && <p className="notice notice--error" role="alert">Diese Farbe ist auf dem Hintergrund schlecht zu sehen. Bitte eine andere wählen.</p>}
+        {sp.fehler === 'farbe' && <p className="notice notice--error" role="alert">Die Akzentfarbe ist auf diesem Hintergrund schlecht zu sehen. Bitte eine andere wählen.</p>}
         {sp.fehler === 'email' && <p className="notice notice--error" role="alert">Die E-Mail-Adresse sieht nicht richtig aus.</p>}
+
+        <a className="a-item" href="/verwaltung/seite" style={{ textDecoration: 'none' }}>
+          <span className="a-item__t"><span className="a-item__n">Abschnitte der Website ›</span><small>Ein- und ausblenden, Reihenfolge, 2 eigene Abschnitte</small></span>
+        </a>
 
         <h2>Angaben zum Restaurant</h2>
         <form action={saveInfo} className="a-card a-form">
@@ -55,15 +59,14 @@ export default async function More({ searchParams }: { searchParams: Promise<Rec
 
         <h2 id="aussehen">Aussehen der Website</h2>
         <form action={saveLook} className="a-card a-form">
-          <LookPicker name={r.name} style={r.style} accent={s.accent ?? ''}
+          <LookPicker name={r.name} style={r.style} accent={s.accent ?? ''} bg={s.bg ?? ''}
             presets={Object.entries(PRESETS).map(([key, p]) => ({ key, label: p.label, bg: p.bg, surface: p.surface, ink: p.ink, muted: p.muted, accent: p.accent, accentInk: p.accentInk, font: FONT_STACKS[p.font] }))} />
         </form>
 
         <h2>Reservierung und Bestellung</h2>
         <form action={saveOptions} className="a-card a-form">
-          <label className="a-check"><input type="checkbox" name="reservations" defaultChecked={s.reservations !== false} /> Tischreservierung auf der Website</label>
+          <p className="muted small">Reservierung oder Bestellung ganz abschalten: unter „Abschnitte der Website“ ausblenden.</p>
           <F name="max_guests" label="Größte Gruppe, die online reservieren kann" value={String(s.max_guests ?? 10)} type="number" />
-          <label className="a-check"><input type="checkbox" name="ordering" defaultChecked={s.ordering !== false} /> Online-Bestellung zum Abholen</label>
           <label className="a-check"><input type="checkbox" name="card_payment" defaultChecked={s.card_payment !== false} /> Kartenzahlung vor Ort möglich</label>
           <label className="a-check"><input type="checkbox" name="delivery" defaultChecked={!!s.delivery} /> Wir liefern auch</label>
           <div className="grid2">
