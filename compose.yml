@@ -44,6 +44,9 @@ services:
       # Erster Plattform-Admin (nur beim allerersten Start angelegt; Passwort danach in der App ändern).
       ADMIN_EMAIL: admin@gastro.tonisteiner.com
       ADMIN_PASSWORD_HASH: "scrypt$$16384$$8$$1$$9G2g/DXJTe3G1X5V4F5jvw==$$xkUAi7urrvnDYVIWOVhHDbkH05h+iYJisKjvAO3OPQ2w3hofj2E9FXq5UP359f3GGzIaB/0JC0p9ZWpyi222BQ=="
+      # Test-Zugang als Wirt der Pizzeria Bella Vista (Passwort danach in der App ändern).
+      DEMO_OWNER_EMAIL: wirt@gastro.tonisteiner.com
+      DEMO_OWNER_PASSWORD_HASH: "scrypt$$16384$$8$$1$$1YLbMXehOPem6HN5CzK7Ew==$$NFG2ndyrtRQz7nppbz2CCMHtlfVfEZxdTLXTyMW9gIDw2jzwpbETLuFaR1nrqEF+qezuBfFb30M5fbcJCoke5Q=="
       # E-Mail-Versand: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM in /opt/apps/gastro/.env eintragen.
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}

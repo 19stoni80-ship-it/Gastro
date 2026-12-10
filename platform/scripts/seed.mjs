@@ -68,11 +68,18 @@ try {
     for (const host of (process.env.SEED_DOMAINS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean)) {
       await db.query('INSERT INTO domains (host, restaurant_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [host, rest.id]);
     }
-    const owner = (process.env.DEMO_OWNER_EMAIL || '').trim().toLowerCase();
-    if (owner) {
-      await db.query(`INSERT INTO users (email, name, role, restaurant_id) VALUES ($1, 'Wirt (Beispiel)', 'owner', $2) ON CONFLICT DO NOTHING`, [owner, rest.id]);
-    }
     console.log('Beispiel-Restaurant „Pizzeria Bella Vista“ angelegt.');
+  }
+  // Test-Zugang als Wirt des Beispiel-Restaurants (auch nachträglich; bestehende Konten bleiben unverändert).
+  const owner = (process.env.DEMO_OWNER_EMAIL || '').trim().toLowerCase();
+  if (owner) {
+    const pw = process.env.DEMO_OWNER_PASSWORD || '';
+    const hash = process.env.DEMO_OWNER_PASSWORD_HASH || (pw ? hashPassword(pw) : null);
+    const r = await db.query(
+      `INSERT INTO users (email, name, role, restaurant_id, password_hash)
+       SELECT $1, 'Wirt (Test)', 'owner', id, $2 FROM restaurants WHERE slug = 'bella-vista'
+       ON CONFLICT DO NOTHING RETURNING id`, [owner, hash]);
+    if (r.rowCount) console.log('Test-Wirt angelegt:', owner);
   }
 } finally {
   await db.end();
