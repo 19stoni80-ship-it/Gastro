@@ -1,0 +1,22 @@
+# Plattform (Next.js + PostgreSQL). Läuft parallel zur WordPress-Testseite.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gastro
+      POSTGRES_USER: gastro
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: [db]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://gastro:${DB_PASSWORD}@db:5432/gastro
+    ports:
+      - "127.0.0.1:3100:3000"
+volumes:
+  db-data:
