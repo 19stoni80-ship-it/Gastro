@@ -4,6 +4,7 @@ import { formatPrice } from '@/lib/format';
 import { viennaNow } from '@/lib/site';
 import { menusBetween } from '@/lib/lunch';
 import AdminHeader from '@/components/admin/AdminHeader';
+import AlertsToggle from '@/components/admin/AlertsToggle';
 import { orderStatus, reservationStatus } from './actions';
 
 export const metadata = { title: 'Heute · Verwaltung' };
@@ -138,6 +139,7 @@ export default async function Today() {
         <p className="muted">
           {openCount === 0 ? 'Alles erledigt. Neues erscheint hier von selbst.' : `${openCount} ${openCount === 1 ? 'Anfrage wartet' : 'Anfragen warten'} auf Sie.`}
         </p>
+        <AlertsToggle />
         {restaurant.closed_on === viennaNow().date && <p className="a-hint">Heute ist auf der Website „geschlossen“ eingestellt. Ändern unter Zeiten.</p>}
         {!restaurant.settings.hidden_sections?.includes('lunch') && <a className="a-card a-today-lunch" href="/verwaltung/tagesmenue" style={{ textDecoration: 'none', color: 'inherit' }}>
           <span className="a-kind" style={{ color: 'var(--muted)' }}>Tagesmenü heute</span>

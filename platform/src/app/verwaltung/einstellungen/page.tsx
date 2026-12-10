@@ -37,6 +37,10 @@ export default async function More({ searchParams }: { searchParams: Promise<Rec
           <span className="a-item__t"><span className="a-item__n">Abschnitte der Website ›</span><small>Ein- und ausblenden, Reihenfolge, 2 eigene Abschnitte</small></span>
         </a>
 
+        <a className="a-item" href="/verwaltung/statistik" style={{ textDecoration: 'none' }}>
+          <span className="a-item__t"><span className="a-item__n">Statistik ›</span><small>Bestellungen, Umsatz, beliebteste Gerichte</small></span>
+        </a>
+
         <a className="a-item" href="/verwaltung/tische" style={{ textDecoration: 'none' }}>
           <span className="a-item__t"><span className="a-item__n">Tische und Reservierung ›</span><small>Tische eintragen, dann vergibt die Website sie automatisch</small></span>
         </a>

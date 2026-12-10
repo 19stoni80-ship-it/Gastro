@@ -332,3 +332,17 @@ html:has(.gv-site) { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .gv-layout-elegant .gv-lunch__card, .gv-layout-elegant .gv-lunch__week { margin-inline: auto; }
 .gv-layout-elegant .gv-lunch__main, .gv-layout-elegant .gv-lunch__price { font-family: var(--gv-font-head); font-weight: 400; }
 .gv-site .gv-lunch .gv-lunch__head .gv-h2 { font-size: clamp(28px, 4vw, 38px); }
+.gv-legend { margin-top: 24px; max-width: 860px; border-top: 1px solid var(--gv-line); padding-top: 12px; }
+.gv-legend summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.gv-legend__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 16px; margin: 8px 0 12px; }
+.gv-legend__list > div { display: flex; gap: 8px; }
+.gv-legend__list dt { font-weight: 700; min-width: 1.2em; }
+.gv-legend__list dd { margin: 0; color: var(--gv-muted); }
+.gv-legend__sym { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 8px; color: var(--gv-muted); }
+.gv-legend .gv-allergen-note { margin: 0; }
+.gv-map__remember { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--gv-muted); min-height: 32px; }
+.gv-map__forget { background: none; border: 0; padding: 8px 0; font: inherit; font-size: 13px; color: var(--gv-muted); text-decoration: underline; cursor: pointer; }
+.gv-map { position: relative; }
+.gv-site .gv-map { flex-direction: column; }
+.gv-site .gv-map__frame { flex: 1; width: 100%; }
+.gv-map__forget { align-self: flex-start; margin-left: 12px; }

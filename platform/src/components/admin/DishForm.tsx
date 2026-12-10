@@ -2,11 +2,9 @@
 
 import { useActionState, useState } from 'react';
 import { saveDish } from '@/app/verwaltung/speisekarte/actions';
+import { ALLERGEN_LIST } from '@/lib/allergens';
 
-export const ALLERGENS: [string, string][] = [
-  ['A', 'Gluten'], ['B', 'Krebstiere'], ['C', 'Ei'], ['D', 'Fisch'], ['E', 'Erdnuss'], ['F', 'Soja'], ['G', 'Milch'],
-  ['H', 'Schalenfrüchte'], ['L', 'Sellerie'], ['M', 'Senf'], ['N', 'Sesam'], ['O', 'Sulfite'], ['P', 'Lupinen'], ['R', 'Weichtiere'],
-];
+export const ALLERGENS: [string, string][] = ALLERGEN_LIST.map(([k, de]) => [k, de]);
 
 type Dish = {
   id?: string; name?: string; name_en?: string | null; description?: string; description_en?: string | null; price?: string;

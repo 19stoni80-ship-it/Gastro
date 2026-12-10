@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { alertsOn, chime, keepAwake, notify, unlockAudio } from './alerts';
 
 const I = (d: string) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 const TABS = [
@@ -16,10 +17,38 @@ const TABS = [
 export default function AdminNav({ open }: { open: number }) {
   const path = usePathname();
   const router = useRouter();
-  // Neue Bestellungen und Reservierungen erscheinen von selbst: alle 30 Sekunden neu laden.
+  // Neue Bestellungen und Reservierungen erscheinen von selbst. Alle 15 Sekunden nachsehen, auch wenn der Tab
+  // im Hintergrund ist, damit Ton und Hinweis kommen. Die Seite selbst wird nur neu geladen, wenn sie sichtbar ist.
+  const last = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    const t = setInterval(() => { if (document.visibilityState === 'visible') router.refresh(); }, 30000);
-    return () => clearInterval(t);
+    const touch = () => { if (alertsOn()) unlockAudio(); };
+    window.addEventListener('pointerdown', touch);
+    const onVis = () => { if (document.visibilityState === 'visible' && alertsOn()) void keepAwake(); };
+    document.addEventListener('visibilitychange', onVis); onVis();
+    let stop = false;
+    const tick = async () => {
+      try {
+        const res = await fetch('/verwaltung/neu', { cache: 'no-store' });
+        if (!res.ok || !res.headers.get('content-type')?.includes('json')) return;
+        const d: { open: number; last: string | null; kind: string | null; label: string | null } = await res.json();
+        if (stop) return;
+        const base = document.title.replace(/^\(\d+\) /, '');
+        document.title = d.open > 0 ? `(${d.open}) ${base}` : base;
+        if (last.current !== undefined && d.last && d.last !== last.current) {
+          if (alertsOn()) {
+            chime();
+            notify(d.kind === 'order' ? 'Neue Bestellung' : 'Neue Reservierung', d.label ?? '');
+          }
+          if (document.visibilityState === 'visible') router.refresh();
+        } else if (document.visibilityState === 'visible') {
+          router.refresh();
+        }
+        last.current = d.last;
+      } catch { /* offline: beim nächsten Mal */ }
+    };
+    void tick();
+    const t = setInterval(tick, 15000);
+    return () => { stop = true; clearInterval(t); window.removeEventListener('pointerdown', touch); document.removeEventListener('visibilitychange', onVis); };
   }, [router]);
   return (
     <nav className="a-nav" aria-label="Bereiche">

@@ -3,6 +3,7 @@
 import { createContext, useActionState, useContext, useEffect, useMemo, useState } from 'react';
 import { placeOrder } from '@/app/site-actions';
 import { formatPrice } from '@/lib/format';
+import { ALLERGEN_LIST } from '@/lib/allergens';
 import type { Category, Dish, Texts } from '@/lib/site';
 
 type LunchDay = { id: string; day: string; starter: string; dessert: string; price_cents: number; mains: { id: string; name: string }[] };
@@ -55,6 +56,7 @@ export function CartProvider(props: Props & { children: React.ReactNode }) {
 export function MenuSection() {
   const { t, lang, categories, cart, update, canOrder } = useCart();
   const [active, setActive] = useState(categories[0]?.id);
+  const usedAllergens = useMemo(() => new Set(categories.flatMap((c) => c.dishes.flatMap((d) => (d.allergens || '').toUpperCase().split(/[^A-Z]+/).filter(Boolean)))), [categories]);
   const price = (c: number) => formatPrice(c, lang);
   return (
       <section id="speisekarte" className="gv-section">
@@ -78,8 +80,8 @@ export function MenuSection() {
                     <div className="gv-dish__body">
                       <p className="gv-dish__name">
                         {d.number && <span className="gv-dish__num">{d.number}</span>}{d.name}
-                        {d.vegan ? <span className="gv-badge">{t.vegan}</span> : d.vegetarian && <span className="gv-badge">{t.vegetarian}</span>}
-                        {d.spicy && <span className="gv-badge">{t.spicy}</span>}
+                        {d.vegan ? <span className="gv-badge gv-badge--veg"><span aria-hidden="true">🌱 </span>{t.vegan}</span> : d.vegetarian && <span className="gv-badge gv-badge--veg"><span aria-hidden="true">🌿 </span>{t.vegetarian}</span>}
+                        {d.spicy && <span className="gv-badge gv-badge--hot"><span aria-hidden="true">🌶️ </span>{t.spicy}</span>}
                       </p>
                       {d.description && <p className="gv-dish__desc">{d.description}</p>}
                       {d.allergens && <p className="gv-dish__allergens">{t.allergens}: {d.allergens}</p>}
@@ -103,7 +105,16 @@ export function MenuSection() {
               </ul>
             </div>
           ))}
-          <p className="gv-allergen-note">{t.allergenNote}</p>
+          <details className="gv-legend">
+            <summary>{t.allergenLegend}</summary>
+            <dl className="gv-legend__list">
+              {ALLERGEN_LIST.filter(([k]) => usedAllergens.has(k)).map(([k, de, en]) => (
+                <div key={k}><dt>{k}</dt><dd>{lang === 'en' ? en : de}</dd></div>
+              ))}
+            </dl>
+            <p className="gv-legend__sym"><span>🌿 {t.vegetarian}</span><span>🌱 {t.vegan}</span><span>🌶️ {t.spicy}</span></p>
+            <p className="gv-allergen-note">{t.allergenNote}</p>
+          </details>
         </div>
       </section>
   );
