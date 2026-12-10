@@ -2,7 +2,9 @@ import { adminContext } from '@/lib/admin';
 import AdminHeader from '@/components/admin/AdminHeader';
 import { ChangePasswordForm } from '@/components/SimpleForms';
 import { logout } from '@/app/login/actions';
-import { saveInfo, saveOptions } from './actions';
+import { saveInfo, saveLook, saveOptions } from './actions';
+import LookPicker from '@/components/admin/LookPicker';
+import { FONT_STACKS, PRESETS } from '@/lib/site';
 
 export const metadata = { title: 'Mehr · Verwaltung' };
 
@@ -28,6 +30,7 @@ export default async function More({ searchParams }: { searchParams: Promise<Rec
       <AdminHeader restaurant={r.name} title="Mehr" />
       <main className="a-main">
         {sp.gespeichert && <p className="notice notice--ok" role="status">Gespeichert. Die Website zeigt die Änderung sofort.</p>}
+        {sp.fehler === 'farbe' && <p className="notice notice--error" role="alert">Diese Farbe ist auf dem Hintergrund schlecht zu sehen. Bitte eine andere wählen.</p>}
         {sp.fehler === 'email' && <p className="notice notice--error" role="alert">Die E-Mail-Adresse sieht nicht richtig aus.</p>}
 
         <h2>Angaben zum Restaurant</h2>
@@ -48,6 +51,12 @@ export default async function More({ searchParams }: { searchParams: Promise<Rec
             </div>
           </details>
           <button className="btn btn--block">Angaben speichern</button>
+        </form>
+
+        <h2 id="aussehen">Aussehen der Website</h2>
+        <form action={saveLook} className="a-card a-form">
+          <LookPicker name={r.name} style={r.style} accent={s.accent ?? ''}
+            presets={Object.entries(PRESETS).map(([key, p]) => ({ key, label: p.label, bg: p.bg, surface: p.surface, ink: p.ink, muted: p.muted, accent: p.accent, accentInk: p.accentInk, font: FONT_STACKS[p.font] }))} />
         </form>
 
         <h2>Reservierung und Bestellung</h2>

@@ -54,7 +54,7 @@ export default async function SitePage({ lang }: { lang: Lang }) {
   ].filter(Boolean) as [string, string][];
 
   return (
-    <div className="gv-site" lang={lang} style={styleVars(r.style)}>
+    <div className="gv-site" lang={lang} style={styleVars(r.style, s.accent)}>
       <a className="gv-skip" href="#inhalt">{lang === 'en' ? 'Skip to content' : 'Zum Inhalt springen'}</a>
       <header className="gv-header">
         <div className="gv-wrap gv-header__inner">

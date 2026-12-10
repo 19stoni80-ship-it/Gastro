@@ -1,20 +1,21 @@
 import 'server-only';
 import { query } from './db';
 import type { Restaurant } from './tenant';
+import { contrast, inkOn, isHex } from './color';
 
 export type Lang = 'de' | 'en';
 export const TZ = 'Europe/Vienna';
 
 /* ---------- Stil-Varianten (wie in der Design-Vorschau) ---------- */
 
-const FONTS = {
+export const FONT_STACKS = {
   'serif-classic': 'Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif',
   'serif-modern': '"Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", P052, Georgia, serif',
   'serif-display': 'Didot, "Bodoni MT", "Book Antiqua", Garamond, "Times New Roman", serif',
   sans: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 };
 
-type Preset = { label: string; bg: string; surface: string; ink: string; muted: string; line: string; accent: string; accentInk: string; font: keyof typeof FONTS };
+type Preset = { label: string; bg: string; surface: string; ink: string; muted: string; line: string; accent: string; accentInk: string; font: keyof typeof FONT_STACKS };
 
 export const PRESETS: Record<string, Preset> = {
   pizzeria: { label: 'Pizzeria / Italienisch', bg: '#FBF7F1', surface: '#FFFFFF', ink: '#2A1F1A', muted: '#6B5A50', line: '#E8DED3', accent: '#B3261E', accentInk: '#FFFFFF', font: 'serif-modern' },
@@ -24,11 +25,19 @@ export const PRESETS: Record<string, Preset> = {
   modern: { label: 'Modern / neutral', bg: '#FFFFFF', surface: '#F5F5F4', ink: '#1C1917', muted: '#57534E', line: '#E7E5E4', accent: '#C2410C', accentInk: '#FFFFFF', font: 'sans' },
 };
 
-export function styleVars(style: string): React.CSSProperties {
+/** Eigene Akzentfarbe nur, wenn sie auf dem Hintergrund gut sichtbar ist. */
+export function accentFor(style: string, accent?: string) {
   const p = PRESETS[style] ?? PRESETS.pizzeria;
+  if (isHex(accent) && contrast(accent, p.bg) >= 3) return { accent, accentInk: inkOn(accent) };
+  return { accent: p.accent, accentInk: p.accentInk };
+}
+
+export function styleVars(style: string, accentColor?: string): React.CSSProperties {
+  const p = PRESETS[style] ?? PRESETS.pizzeria;
+  const { accent, accentInk } = accentFor(style, accentColor);
   return {
     '--gv-bg': p.bg, '--gv-surface': p.surface, '--gv-ink': p.ink, '--gv-muted': p.muted, '--gv-line': p.line,
-    '--gv-accent': p.accent, '--gv-accent-ink': p.accentInk, '--gv-font-head': FONTS[p.font],
+    '--gv-accent': accent, '--gv-accent-ink': accentInk, '--gv-font-head': FONT_STACKS[p.font],
   } as React.CSSProperties;
 }
 

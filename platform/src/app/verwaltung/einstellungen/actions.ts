@@ -3,6 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { adminContext, field, parsePrice, updateSettings } from '@/lib/admin';
+import { query } from '@/lib/db';
+import { PRESETS } from '@/lib/site';
+import { contrast, isHex } from '@/lib/color';
 
 const refresh = () => { revalidatePath('/verwaltung', 'layout'); revalidatePath('/'); revalidatePath('/en'); };
 
@@ -37,4 +40,17 @@ export async function saveOptions(fd: FormData) {
   });
   refresh();
   redirect('/verwaltung/einstellungen?gespeichert=optionen');
+}
+
+export async function saveLook(fd: FormData) {
+  const { rid } = await adminContext();
+  const style = field(fd, 'style', 20);
+  if (!PRESETS[style]) redirect('/verwaltung/einstellungen?fehler=stil#aussehen');
+  const own = fd.get('own_color') === 'on';
+  const accent = field(fd, 'accent', 7);
+  if (own && (!isHex(accent) || contrast(accent, PRESETS[style].bg) < 3)) redirect('/verwaltung/einstellungen?fehler=farbe#aussehen');
+  await query('UPDATE restaurants SET style = $2 WHERE id = $1', [rid, style]);
+  await updateSettings(rid, { accent: own ? accent : '' });
+  refresh();
+  redirect('/verwaltung/einstellungen?gespeichert=aussehen#aussehen');
 }
