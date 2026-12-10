@@ -1,0 +1,50 @@
+name: Deploy Testseite auf tonisteiner.com
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "theme/**"
+      - "plugin/**"
+      - "php/**"
+      - "compose.yml"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-gastro
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v5
+
+      - name: SSH-Zugang vorbereiten
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "::error::Secrets DEPLOY_KEY und KNOWN_HOSTS fehlen. Zuerst setup-autodeploy.ps1 ausführen (siehe README)."
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Auf den Server übertragen und neu starten
+        run: |
+          tar -czf - theme plugin php compose.yml \
+            | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+                thomas@194.164.203.140
+
+      - name: Seite prüfen
+        continue-on-error: true
+        run: |
+          sleep 5
+          curl -fsSI https://gastro.tonisteiner.com | head -n 5

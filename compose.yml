@@ -1,0 +1,69 @@
+# Gastro-Vorlage – WordPress-Testseite auf tonisteiner.com
+# Liegt am Server in /opt/apps/gastro. Zugriff nur über Caddy (Netzwerk "web").
+# Passwörter stehen in /opt/apps/gastro/.env (wird beim ersten Deploy am Server erzeugt, nie im Repo).
+
+services:
+  gastro-db:
+    image: mariadb:11
+    container_name: gastro-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+    volumes:
+      - gastro-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      - intern
+
+  gastro-wp:
+    image: wordpress:6-php8.3-apache
+    container_name: gastro-wp
+    restart: unless-stopped
+    depends_on:
+      gastro-db:
+        condition: service_healthy
+    environment: &wpenv
+      WORDPRESS_DB_HOST: gastro-db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?}
+    volumes: &wpvol
+      - gastro-wp:/var/www/html
+      - ./theme/gastro-vorlage:/var/www/html/wp-content/themes/gastro-vorlage:ro
+      - ./plugin/gastro-funktionen:/var/www/html/wp-content/plugins/gastro-funktionen:ro
+      - ./php/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
+    networks:
+      - intern
+      - web
+    # Keine ports: – erreichbar nur über den Caddy-Container.
+
+  # Nur für Einrichtung/Wartung: docker compose run --rm wpcli wp ...
+  wpcli:
+    image: wordpress:cli
+    profiles: ["tools"]
+    user: "33:33"
+    depends_on:
+      gastro-db:
+        condition: service_healthy
+    environment:
+      <<: *wpenv
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+    volumes: *wpvol
+    networks:
+      - intern
+
+volumes:
+  gastro-db:
+  gastro-wp:
+
+networks:
+  intern:
+  web:
+    external: true
