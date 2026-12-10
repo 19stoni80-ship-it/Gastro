@@ -15,10 +15,12 @@ try {
   const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   if (email) {
     const pw = process.env.ADMIN_PASSWORD || '';
+    // ADMIN_PASSWORD_HASH: fertiger scrypt-Hash, damit kein Klartext-Passwort in Dateien stehen muss.
+    const hash = process.env.ADMIN_PASSWORD_HASH || (pw ? hashPassword(pw) : null);
     const r = await db.query(
       `INSERT INTO users (email, name, role, password_hash) VALUES ($1, 'Plattform-Admin', 'superadmin', $2)
        ON CONFLICT (email) DO NOTHING RETURNING id`,
-      [email, pw ? hashPassword(pw) : null],
+      [email, hash],
     );
     if (r.rowCount) console.log('Plattform-Admin angelegt:', email);
   }

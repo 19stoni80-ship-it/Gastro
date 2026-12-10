@@ -21,4 +21,4 @@ RUN mkdir -p /app/uploads && chown node:node /app/uploads
 ENV UPLOAD_DIR=/app/uploads
 USER node
 EXPOSE 3000
-CMD ["sh", "-c", "node scripts/migrate.mjs && node server.js"]
+CMD ["sh", "-c", "node scripts/migrate.mjs && node scripts/seed.mjs && node server.js"]

@@ -1,4 +1,4 @@
-name: Deploy Testseite auf tonisteiner.com
+name: Deploy Gastro-Plattform auf gastro.tonisteiner.com
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
       - "theme/**"
       - "plugin/**"
       - "php/**"
+      - "platform/**"
       - "compose.yml"
       - ".github/workflows/deploy.yml"
   workflow_dispatch: {}
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Code holen
         uses: actions/checkout@v5
@@ -38,7 +39,12 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
 
       - name: Auf den Server übertragen und neu starten
+        # Das Empfangsskript am Server übernimmt nur theme/, plugin/, php/ und compose.yml.
+        # Deshalb reist der Quellcode der Plattform unter php/plattform mit (Docker baut ihn am Server).
         run: |
+          mkdir -p php/plattform
+          tar -C platform --exclude=node_modules --exclude=.next --exclude=tests --exclude=mail-outbox \
+              --exclude=uploads --exclude=.env -cf - . | tar -C php/plattform -xf -
           tar -czf - theme plugin php compose.yml \
             | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
                 thomas@194.164.203.140
@@ -46,5 +52,9 @@ jobs:
       - name: Seite prüfen
         continue-on-error: true
         run: |
-          sleep 5
-          curl -fsSI https://gastro.tonisteiner.com | head -n 5
+          for i in $(seq 1 30); do
+            curl -fsS https://gastro.tonisteiner.com/ | grep -q 'gv-site' && { echo "Plattform antwortet."; exit 0; }
+            sleep 10
+          done
+          echo "::warning::Die Seite antwortet noch nicht mit der Plattform."
+          curl -sSI https://gastro.tonisteiner.com | head -n 5

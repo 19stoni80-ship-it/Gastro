@@ -1,3 +1,8 @@
+> **Stand Dezember 2026:** gastro.tonisteiner.com läuft mit der eigenen Gastro-Plattform (Ordner `platform/`).
+> Ein Push auf `main`, der `platform/` oder `compose.yml` ändert, baut und startet sie am Server neu.
+> E-Mail-Versand: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` in `/opt/apps/gastro/.env` eintragen.
+> Die WordPress-Dateien unten bleiben nur für das Empfangsskript am Server im Repo; die alten WordPress-Daten liegen weiter in den Docker-Volumes.
+
 # Gastro-Vorlage
 
 WordPress-Vorlage für Restaurants aller Art (Pizzeria, Asia, Taverne, Gasthaus, Modern).

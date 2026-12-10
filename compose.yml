@@ -1,21 +1,25 @@
-# Gastro-Vorlage – WordPress-Testseite auf tonisteiner.com
+# Gastro-Plattform auf gastro.tonisteiner.com (ersetzt die WordPress-Testseite).
 # Liegt am Server in /opt/apps/gastro. Zugriff nur über Caddy (Netzwerk "web").
-# Passwörter stehen in /opt/apps/gastro/.env (wird beim ersten Deploy am Server erzeugt, nie im Repo).
+# Passwörter stehen in /opt/apps/gastro/.env (beim ersten Deploy am Server erzeugt, nie im Repo).
+#
+# Die Dienst- und Containernamen gastro-db / gastro-wp bleiben absichtlich gleich:
+# Caddy leitet gastro.tonisteiner.com an gastro-wp:80 weiter, und das Empfangsskript am Server
+# (server-deploy.sh) kennt nur diese Namen. Der Quellcode der Plattform kommt im Paket unter php/plattform mit.
+# Die alten WordPress-Daten (Volumes gastro-db, gastro-wp) bleiben am Server unangetastet liegen.
 
 services:
   gastro-db:
-    image: mariadb:11
+    image: postgres:16-alpine
     container_name: gastro-db
     restart: unless-stopped
     environment:
-      MARIADB_DATABASE: wordpress
-      MARIADB_USER: wordpress
-      MARIADB_PASSWORD: ${DB_PASSWORD:?}
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+      POSTGRES_DB: gastro
+      POSTGRES_USER: gastro
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
     volumes:
-      - gastro-db:/var/lib/mysql
+      - plattform-db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test: ["CMD-SHELL", "pg_isready -U gastro -d gastro"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -23,45 +27,48 @@ services:
       - intern
 
   gastro-wp:
-    image: wordpress:6-php8.3-apache
+    build: ./php/plattform
+    image: gastro-plattform:latest
+    pull_policy: build
     container_name: gastro-wp
     restart: unless-stopped
     depends_on:
       gastro-db:
         condition: service_healthy
-    environment: &wpenv
-      WORDPRESS_DB_HOST: gastro-db
-      WORDPRESS_DB_NAME: wordpress
-      WORDPRESS_DB_USER: wordpress
-      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?}
-    volumes: &wpvol
-      - gastro-wp:/var/www/html
-      - ./theme/gastro-vorlage:/var/www/html/wp-content/themes/gastro-vorlage:ro
-      - ./plugin/gastro-funktionen:/var/www/html/wp-content/plugins/gastro-funktionen:ro
-      - ./php/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
+    environment:
+      DATABASE_URL: postgres://gastro:${DB_PASSWORD:?}@gastro-db:5432/gastro
+      PORT: "80"
+      APP_URL: https://gastro.tonisteiner.com
+      DEFAULT_RESTAURANT_SLUG: bella-vista
+      SEED_DOMAINS: gastro.tonisteiner.com
+      # Erster Plattform-Admin (nur beim allerersten Start angelegt; Passwort danach in der App ändern).
+      ADMIN_EMAIL: admin@gastro.tonisteiner.com
+      ADMIN_PASSWORD_HASH: "scrypt$$16384$$8$$1$$9G2g/DXJTe3G1X5V4F5jvw==$$xkUAi7urrvnDYVIWOVhHDbkH05h+iYJisKjvAO3OPQ2w3hofj2E9FXq5UP359f3GGzIaB/0JC0p9ZWpyi222BQ=="
+      # E-Mail-Versand: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM in /opt/apps/gastro/.env eintragen.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-Gastro-Plattform <noreply@tonisteiner.com>}
+    volumes:
+      - plattform-uploads:/app/uploads
     networks:
       - intern
       - web
     # Keine ports: – erreichbar nur über den Caddy-Container.
 
-  # Nur für Einrichtung/Wartung: docker compose run --rm wpcli wp ...
+  # Platzhalter: das Empfangsskript am Server fragt noch "wp core is-installed" ab.
+  # Dieser Dienst antwortet einfach mit "ja", damit keine WordPress-Einrichtung startet.
   wpcli:
-    image: wordpress:cli
+    image: busybox:1.37
     profiles: ["tools"]
-    user: "33:33"
-    depends_on:
-      gastro-db:
-        condition: service_healthy
-    environment:
-      <<: *wpenv
-      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
-    volumes: *wpvol
+    entrypoint: ["true"]
     networks:
       - intern
 
 volumes:
-  gastro-db:
-  gastro-wp:
+  plattform-db:
+  plattform-uploads:
 
 networks:
   intern:
