@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </form>
       )}
       {children}
-      <AdminNav open={open?.n ?? 0} />
+      <AdminNav open={open?.n ?? 0} restaurant={restaurant.name} />
     </div>
   );
 }

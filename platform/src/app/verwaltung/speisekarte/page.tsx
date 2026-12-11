@@ -17,38 +17,58 @@ export default async function MenuAdmin({ searchParams }: { searchParams: Promis
     query<{ id: string; category_id: string; name: string; description: string; price_cents: number; available: boolean; number: string | null; image_path: string | null }>(
       'SELECT id, category_id, name, description, price_cents, available, number, image_path FROM dishes WHERE restaurant_id = $1 ORDER BY position, name', [rid]),
   ]);
+  const sorting = sp.sortieren === '1';
+  const total = dishes.rows.length;
+  const off = dishes.rows.filter((d) => !d.available).length;
   return (
     <>
-      <AdminHeader restaurant={restaurant.name} title="Speisekarte" />
-      <main className="a-main">
+      <AdminHeader restaurant={restaurant.name} title="Speisekarte" sub={`${total} Gerichte in ${cats.rows.length} Kategorien${off ? ` · ${off} ausverkauft` : ''}`}
+        actions={<>
+          <a className="a-small" href={sorting ? '/verwaltung/speisekarte' : '/verwaltung/speisekarte?sortieren=1'} aria-pressed={sorting}>{sorting ? '✓ Fertig' : '⇅ Reihenfolge'}</a>
+          <a className="btn btn--small a-hide-m" href="/verwaltung/speisekarte/neu">+ Neues Gericht</a>
+        </>} />
+      <main className="a-main a-main--wide">
         {sp.gespeichert && <p className="notice notice--ok" role="status">Gespeichert. Die Website zeigt die Änderung sofort.</p>}
         {sp.geloescht && <p className="notice notice--ok" role="status">Gericht gelöscht.</p>}
-        <p className="muted">Preis antippen zum Ändern. Schalter aus heißt: heute ausverkauft. Für alles andere das Gericht antippen.</p>
+        {cats.rows.length > 1 && (
+          <nav className="a-chips a-chips--sticky" aria-label="Kategorien">
+            {cats.rows.map((c) => <a key={c.id} href={`#k-${c.id}`}>{c.name} <span>{dishes.rows.filter((d) => d.category_id === c.id).length}</span></a>)}
+          </nav>
+        )}
+        <p className="muted small">{sorting ? 'Mit ▲ ▼ verschieben. Danach „Fertig“ tippen.' : 'Preis direkt ändern, Schalter aus = heute ausverkauft. Für alles andere das Gericht antippen.'}</p>
+        <div className="a-cats">
         {cats.rows.map((c) => {
           const list = dishes.rows.filter((d) => d.category_id === c.id);
           return (
-            <section key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <h2>{c.name}</h2>
+            <section key={c.id} id={`k-${c.id}`} className="a-cat">
+              <div className="a-cat__head">
+                <h2>{c.name}</h2>
+                <span className="a-cat__n">{list.length}</span>
+                <a className="a-cat__add" href={`/verwaltung/speisekarte/neu?kategorie=${c.id}`} aria-label={`+ Gericht zu ${c.name}`}>+ Gericht</a>
+              </div>
+              {list.length === 0 && <p className="a-empty">Noch keine Gerichte in dieser Kategorie.</p>}
               {list.map((d, di) => (
-                <div key={d.id} style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}>
+                <div key={d.id} className="a-dishline">
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <DishRow id={d.id} name={(d.number ? d.number + ' ' : '') + d.name} sub={d.description || 'Antippen zum Bearbeiten'} price={price(d.price_cents)} available={d.available} img={d.image_path ? mediaUrl(d.image_path) : null} />
                   </div>
-                  {list.length > 1 && (
-                    <form action={moveDish} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  {sorting && list.length > 1 && (
+                    <form action={moveDish} className="a-updown">
                       <input type="hidden" name="id" value={d.id} />
-                      <button className="a-small" style={{ minHeight: 30, padding: '0 8px' }} name="dir" value="up" disabled={di === 0} aria-label={`${d.name} nach oben`}>▲</button>
-                      <button className="a-small" style={{ minHeight: 30, padding: '0 8px' }} name="dir" value="down" disabled={di === list.length - 1} aria-label={`${d.name} nach unten`}>▼</button>
+                      <button className="a-small" name="dir" value="up" disabled={di === 0} aria-label={`${d.name} nach oben`}>▲</button>
+                      <button className="a-small" name="dir" value="down" disabled={di === list.length - 1} aria-label={`${d.name} nach unten`}>▼</button>
                     </form>
                   )}
                 </div>
               ))}
-              <a className="a-add" href={`/verwaltung/speisekarte/neu?kategorie=${c.id}`}>+ Gericht zu {c.name}</a>
             </section>
           );
         })}
+        </div>
 
-        <h2>Kategorien</h2>
+        <details className="a-more" open={sorting}>
+          <summary>Kategorien verwalten</summary>
+          <div>
         <p className="muted small">Reihenfolge und Namen der Abschnitte auf der Speisekarte. Leere Kategorien lassen sich löschen.</p>
         {cats.rows.map((c, i) => {
           const empty = !dishes.rows.some((d) => d.category_id === c.id);
@@ -81,6 +101,9 @@ export default async function MenuAdmin({ searchParams }: { searchParams: Promis
           <div className="field"><label htmlFor="newcat">Neue Kategorie</label><input id="newcat" name="name" placeholder="z. B. Salate" required /></div>
           <button className="a-small">+ Kategorie anlegen</button>
         </form>
+          </div>
+        </details>
+        <a className="a-fab" href="/verwaltung/speisekarte/neu" aria-label="Neues Gericht">+</a>
       </main>
     </>
   );

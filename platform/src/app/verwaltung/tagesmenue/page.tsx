@@ -28,14 +28,14 @@ export default async function Lunch({ searchParams }: { searchParams: Promise<Re
 
   return (
     <>
-      <AdminHeader restaurant={r.name} title="Tagesmenü" back="/verwaltung" />
-      <main className="a-main">
+      <AdminHeader restaurant={r.name} title="Tagesmenü" sub={`Mittagszeit ${lunchFrom(r)}–${lunchTo(r)} Uhr`} />
+      <main className="a-main a-main--wide">
         {sp.gespeichert && <p className="notice notice--ok" role="status">Tagesmenü gespeichert. Die Website zeigt es zur Mittagszeit.</p>}
         {sp.preis && <p className="notice notice--error" role="alert">Bitte für die markierten Tage einen Menüpreis eintragen.</p>}
         {sp.kopiert && <p className="notice notice--ok" role="status">{sp.kopiert === '0' ? 'Nichts kopiert: Die Vorwoche ist leer oder die Tage sind schon ausgefüllt.' : `${sp.kopiert} ${sp.kopiert === '1' ? 'Tag' : 'Tage'} aus der Vorwoche übernommen. Jetzt anpassen und speichern.`}</p>}
         {sp.zeiten && <p className="notice notice--ok" role="status">Einstellungen gespeichert.</p>}
 
-        <nav className="a-row" aria-label="Woche wählen">
+        <nav className="a-weeknav" aria-label="Woche wählen">
           <a className="a-small" href={`/verwaltung/tagesmenue?woche=${addDays(monday, -7)}`} aria-label="Vorige Woche">‹</a>
           <strong>Woche {short(monday)} – {short(addDays(monday, 4))}</strong>
           <a className="a-small" href={`/verwaltung/tagesmenue?woche=${addDays(monday, 7)}`} aria-label="Nächste Woche">›</a>
@@ -49,14 +49,22 @@ export default async function Lunch({ searchParams }: { searchParams: Promise<Re
         )}
 
         <form action={saveWeek} className="a-form">
+          <div className="a-lunchweek">
           <input type="hidden" name="week" value={monday} />
           <datalist id="speisen">{dishes.rows.map((d) => <option key={d.name} value={d.name} />)}</datalist>
           {days.map((day, i) => {
             const m = menus.find((x) => x.day === day);
             const isToday = day === today;
             return (
-              <fieldset key={day} className={'a-card a-lunchday' + (isToday ? ' is-today' : '')} disabled={day < today}>
-                <legend className="a-lunchday__h">{DAY[i]}, {short(day)}{isToday ? ' · heute' : ''}{day < today ? ' · vorbei' : ''}</legend>
+              day < today ? (
+                <div key={day} className="a-lunchpast">
+                  <strong>{DAY[i]}, {short(day)}</strong>
+                  <span>{m ? [m.starter, m.mains.map((x) => x.name).join(' / ')].filter(Boolean).join(' · ') : 'kein Menü'}</span>
+                  <span className="a-lunchpast__tag">vorbei</span>
+                </div>
+              ) :
+              <fieldset key={day} className={'a-panel a-lunchday' + (isToday ? ' is-today' : '')}>
+                <legend className="a-lunchday__h">{DAY[i]}, {short(day)}{isToday && <span className="a-chip a-chip--new">heute</span>}</legend>
                 <div className="field"><label htmlFor={`${day}_starter`}>Suppe oder Vorspeise</label>
                   <input id={`${day}_starter`} name={`${day}_starter`} list="speisen" defaultValue={m?.starter} placeholder="z. B. Frittatensuppe" /></div>
                 {[1, 2, 3].map((n) => (
@@ -73,8 +81,9 @@ export default async function Lunch({ searchParams }: { searchParams: Promise<Re
               </fieldset>
             );
           })}
+          </div>
           <p className="muted small">Ein Tag ohne Hauptspeise erscheint nicht auf der Website. Gerichte aus der Speisekarte werden beim Tippen vorgeschlagen.</p>
-          <button className="btn btn--block">Woche speichern</button>
+          <div className="a-savebar"><button className="btn">Woche speichern</button></div>
         </form>
 
         <details className="a-more">

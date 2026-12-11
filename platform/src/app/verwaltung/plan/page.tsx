@@ -29,28 +29,29 @@ export default async function Plan({ searchParams }: { searchParams: Promise<Rec
     { key: 'ohne', title: 'Ohne Tisch', list: res.rows.filter((x) => !x.table_id) }].filter((g) => g.key !== 'ohne' || g.list.length);
   return (
     <>
-      <AdminHeader restaurant={r.name} title="Tagesplan" back="/verwaltung" />
-      <main className="a-main">
+      <AdminHeader restaurant={r.name} title="Tagesplan" sub={`${res.rows.length} Reservierungen · ${guests} Gäste`}
+        actions={<a className="btn btn--small" href="/verwaltung/reservierung">+ Eintragen</a>} />
+      <main className="a-main a-main--wide">
         {sp.eingetragen && <p className="notice notice--ok" role="status">Reservierung eingetragen.</p>}
-        <div className="a-row">
+        <nav className="a-weeknav" aria-label="Tag wählen">
           <a className="a-small" href={`/verwaltung/plan?tag=${shift(day, -1)}`} aria-label="Vorheriger Tag">‹</a>
-          <strong style={{ textAlign: 'center' }}>{day === today ? 'Heute' : label}</strong>
+          <strong>{day === today ? `Heute · ${label}` : label}</strong>
           <a className="a-small" href={`/verwaltung/plan?tag=${shift(day, 1)}`} aria-label="Nächster Tag">›</a>
+        </nav>
+        {tables.length === 0 && <p className="a-hint">Noch keine Tische eingetragen. Unter Mehr → Tische.</p>}
+        <div className="a-tables">
+          {groups.map((g) => (
+            <section key={g.key} className={'a-tablecard' + (g.list.length ? ' is-busy' : '')}>
+              <h2 className="a-tablecard__h">{g.title}</h2>
+              {g.list.length === 0 ? <p className="a-tablecard__free">frei</p> : g.list.map((x) => (
+                <div key={x.id} className="a-slot">
+                  <span className="a-slot__t">{x.von}{x.bis ? `–${x.bis}` : ''}</span>
+                  <span className="a-slot__n">{x.name} <span className="muted">· {x.guests} P.{x.source === 'phone' ? ' · ☎' : ''}</span>{x.note ? <small>„{x.note}“</small> : null}</span>
+                </div>
+              ))}
+            </section>
+          ))}
         </div>
-        <p className="muted">{res.rows.length} Reservierungen, {guests} Gäste</p>
-        <a className="a-add" href="/verwaltung/reservierung">+ Reservierung eintragen</a>
-        {tables.length === 0 && <p className="a-hint">Noch keine Tische eingetragen. Unter „Mehr“ → „Tische und Reservierung“.</p>}
-        {groups.map((g) => (
-          <div key={g.key} className="a-card" style={{ gap: 6 }}>
-            <strong>{g.title}</strong>
-            {g.list.length === 0 ? <span className="muted small">frei</span> : g.list.map((x) => (
-              <div key={x.id} className="a-row" style={{ alignItems: 'flex-start' }}>
-                <span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{x.von}{x.bis ? `–${x.bis}` : ''}</span>
-                <span style={{ flex: 1 }}>{x.name} · {x.guests} P.{x.source === 'phone' ? ' · Telefon' : ''}{x.note ? <><br /><span className="muted small">„{x.note}“</span></> : null}</span>
-              </div>
-            ))}
-          </div>
-        ))}
       </main>
     </>
   );

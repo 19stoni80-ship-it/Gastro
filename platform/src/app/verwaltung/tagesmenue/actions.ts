@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { adminContext, field, parsePrice, updateSettings } from '@/lib/admin';
 import { pool } from '@/lib/db';
 import { addDays, menusBetween, mondayOf, weekDays } from '@/lib/lunch';
+import { viennaNow } from '@/lib/site';
 
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 const done = () => { revalidatePath('/verwaltung/tagesmenue'); revalidatePath('/verwaltung'); revalidatePath('/'); revalidatePath('/en'); };
@@ -20,7 +21,9 @@ export async function saveWeek(fd: FormData) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    const today = viennaNow().date;
     for (const day of weekDays(monday)) {
+      if (day < today) continue; // vergangene Tage stehen nicht im Formular und bleiben unverändert
       const mains = [1, 2, 3].map((i) => field(fd, `${day}_main${i}`, 200)).filter(Boolean);
       const starter = field(fd, `${day}_starter`, 200);
       const dessert = field(fd, `${day}_dessert`, 200);

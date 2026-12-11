@@ -18,12 +18,12 @@ export default async function PageSections({ searchParams }: { searchParams: Pro
       if (!c?.title && !c?.text) return 'Noch leer: antippen zum Ausfüllen';
       return `„${c.title || 'Ohne Überschrift'}“${c.until ? ` · bis ${c.until.split('-').reverse().join('.')}` : ''}`;
     }
-    if (key === 'about' && !s.about) return 'Noch kein Text: unter „Mehr“ eintragen';
+    if (key === 'about' && !s.about) return 'Noch kein Text: unter Mehr → Angaben eintragen';
     return SECTIONS.find((x) => x.key === key)?.hint ?? '';
   };
   return (
     <>
-      <AdminHeader restaurant={r.name} title="Seite" back="/verwaltung/einstellungen" />
+      <AdminHeader restaurant={r.name} title="Abschnitte der Website" back="/verwaltung/einstellungen" />
       <main className="a-main">
         {sp.gespeichert && <p className="notice notice--ok" role="status">Gespeichert. Die Website zeigt die Änderung sofort.</p>}
         <p className="muted">Reihenfolge der Abschnitte auf Ihrer Website. Schalter aus heißt: ausgeblendet. Oben steht immer der Name mit Foto, unten immer Impressum und Datenschutz.</p>

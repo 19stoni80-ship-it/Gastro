@@ -18,7 +18,7 @@ export default async function EditDish({ params, searchParams }: { params: Promi
     return (
       <>
         <AdminHeader restaurant={restaurant.name} title="Neues Gericht" back="/verwaltung/speisekarte" />
-        <main className="a-main"><DishForm dish={{ category_id: cats.find((c) => c.id === sp.kategorie)?.id ?? cats[0].id }} categories={cats} /></main>
+        <main className="a-main a-main--wide"><DishForm dish={{ category_id: cats.find((c) => c.id === sp.kategorie)?.id ?? cats[0].id }} categories={cats} /></main>
       </>
     );
   }
@@ -31,7 +31,7 @@ export default async function EditDish({ params, searchParams }: { params: Promi
   return (
     <>
       <AdminHeader restaurant={restaurant.name} title={d.name} back="/verwaltung/speisekarte" />
-      <main className="a-main">
+      <main className="a-main a-main--wide">
         <DishForm categories={cats} dish={{ ...d, price: (d.price_cents / 100).toFixed(2).replace('.', ','), image_url: d.image_path ? mediaUrl(d.image_path) : null }} />
         <details className="a-more">
           <summary>Gericht löschen</summary>

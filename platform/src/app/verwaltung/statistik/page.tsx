@@ -68,7 +68,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<Re
   return (
     <>
       <AdminHeader restaurant={restaurant.name} title="Statistik" back="/verwaltung/einstellungen" />
-      <main className="a-main">
+      <main className="a-main a-main--wide">
         <nav className="a-chips" aria-label="Zeitraum">
           {PERIODS.map((p) => <a key={p.key} href={`/verwaltung/statistik?zeitraum=${p.key}`} aria-current={p.key === key ? 'page' : undefined}>{p.label}</a>)}
         </nav>
@@ -86,6 +86,8 @@ export default async function Stats({ searchParams }: { searchParams: Promise<Re
           </p>
         )}
 
+        <div className="a-split">
+        <section className="a-col">
         <h2>Beliebteste Gerichte</h2>
         {top.rows.length === 0 ? <p className="muted">In diesem Zeitraum gibt es noch keine angenommenen Bestellungen.</p> : (
           <ol className="a-top">
@@ -99,8 +101,9 @@ export default async function Stats({ searchParams }: { searchParams: Promise<Re
           </ol>
         )}
 
+        </section>
         {showDays && (
-          <>
+          <section className="a-col">
             <h2>Umsatz pro Tag</h2>
             <ul className="a-days">
               {dayList.map((d) => {
@@ -114,8 +117,9 @@ export default async function Stats({ searchParams }: { searchParams: Promise<Re
                 );
               })}
             </ul>
-          </>
+          </section>
         )}
+        </div>
         <p className="muted small">Gezählt werden angenommene und erledigte Online-Bestellungen. Umsatz im Lokal und Telefonbestellungen sind nicht dabei.</p>
       </main>
     </>

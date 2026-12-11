@@ -13,7 +13,7 @@ const refresh = () => { revalidatePath('/verwaltung', 'layout'); revalidatePath(
 export async function saveInfo(fd: FormData) {
   const { rid } = await adminContext();
   const email = field(fd, 'email', 200);
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect('/verwaltung/einstellungen?fehler=email');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect('/verwaltung/einstellungen/angaben?fehler=email');
   const keys = ['kind', 'kind_en', 'tagline', 'tagline_en', 'street', 'city', 'phone'] as const;
   const patch: Record<string, string> = { email };
   for (const k of keys) patch[k] = field(fd, k, 300);
@@ -21,7 +21,7 @@ export async function saveInfo(fd: FormData) {
   patch.about_en = field(fd, 'about_en', 3000);
   await updateSettings(rid, patch);
   refresh();
-  redirect('/verwaltung/einstellungen?gespeichert=angaben');
+  redirect('/verwaltung/einstellungen/angaben?gespeichert=1');
 }
 
 export async function saveOptions(fd: FormData) {
@@ -40,23 +40,23 @@ export async function saveOptions(fd: FormData) {
     delivery_area_en: field(fd, 'delivery_area_en', 300),
   });
   refresh();
-  redirect('/verwaltung/einstellungen?gespeichert=optionen');
+  redirect('/verwaltung/einstellungen/bestellung?gespeichert=1');
 }
 
 export async function saveLook(fd: FormData) {
   const { rid } = await adminContext();
   const style = field(fd, 'style', 20);
-  if (!PRESETS[style]) redirect('/verwaltung/einstellungen?fehler=stil#aussehen');
+  if (!PRESETS[style]) redirect('/verwaltung/einstellungen/aussehen?fehler=stil');
   const own = fd.get('own_color') === 'on';
   const accent = field(fd, 'accent', 7);
   const ownBg = fd.get('own_bg') === 'on';
   const bg = field(fd, 'bg', 7);
-  if (ownBg && !isHex(bg)) redirect('/verwaltung/einstellungen?fehler=farbe#aussehen');
+  if (ownBg && !isHex(bg)) redirect('/verwaltung/einstellungen/aussehen?fehler=farbe');
   const bgEff = ownBg ? bg : PRESETS[style].bg;
-  if (own && (!isHex(accent) || contrast(accent, bgEff) < 3)) redirect('/verwaltung/einstellungen?fehler=farbe#aussehen');
+  if (own && (!isHex(accent) || contrast(accent, bgEff) < 3)) redirect('/verwaltung/einstellungen/aussehen?fehler=farbe');
   await query('UPDATE restaurants SET style = $2 WHERE id = $1', [rid, style]);
   const layout = field(fd, 'layout', 10);
   await updateSettings(rid, { accent: own ? accent : '', bg: ownBg ? bg.toUpperCase() : '', layout: (LAYOUTS as readonly string[]).includes(layout) ? layout : 'bild' });
   refresh();
-  redirect('/verwaltung/einstellungen?gespeichert=aussehen#aussehen');
+  redirect('/verwaltung/einstellungen/aussehen?gespeichert=1');
 }
