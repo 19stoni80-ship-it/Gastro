@@ -22,7 +22,7 @@ export default function DishRow({ id, name, sub, price, available, img }: { id: 
 
   return (
     <div className={'a-item' + (on ? '' : ' is-off')}>
-      <a className="a-item__thumb" href={`/verwaltung/speisekarte/${id}`} aria-label={img ? `Foto von ${name}` : `Foto zu ${name} hinzufügen`}>
+      <a className="a-item__thumb" href={`/verwaltung/speisekarte/${id}`} {...(img ? { 'aria-hidden': true, tabIndex: -1 } : { 'aria-label': `Foto zu ${name} hinzufügen` })}>
         {img ? <img src={img} alt="" /> : <span aria-hidden="true">+ Foto</span>}
       </a>
       <a className="a-item__t" href={`/verwaltung/speisekarte/${id}`}>
