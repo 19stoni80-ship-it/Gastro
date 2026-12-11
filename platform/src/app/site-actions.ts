@@ -1,5 +1,6 @@
 'use server';
 
+import { queueOrder } from '@/lib/printing';
 import { pool, query } from '@/lib/db';
 import { appUrl, clientIp, tooManyAttempts } from '@/lib/auth';
 import { sendMail } from '@/lib/mail';
@@ -229,16 +230,18 @@ export async function placeOrder(_: SiteFormState, fd: FormData): Promise<SiteFo
   const customer = { name, email, phone, street: mode === 'delivery' ? street : '', city: mode === 'delivery' ? city : '', note, lang };
   const client = await pool.connect();
   let number: number;
+  let orderId = '';
   try {
     await client.query('BEGIN');
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`order:${r.id}`]);
     const n = await client.query<{ n: number }>('SELECT coalesce(max(number), 0) + 1 AS n FROM orders WHERE restaurant_id = $1', [r.id]);
     number = n.rows[0].n;
-    await client.query(
+    const ins = await client.query<{ id: string }>(
       `INSERT INTO orders (restaurant_id, number, mode, wanted_at, items, subtotal_cents, fee_cents, total_cents, customer, payment)
-       VALUES ($1, $2, $3, CASE WHEN $4::text IS NULL THEN NULL ELSE ($11::date + $4::time) AT TIME ZONE 'Europe/Vienna' END, $5, $6, $7, $8, $9, $10)`,
+       VALUES ($1, $2, $3, CASE WHEN $4::text IS NULL THEN NULL ELSE ($11::date + $4::time) AT TIME ZONE 'Europe/Vienna' END, $5, $6, $7, $8, $9, $10) RETURNING id`,
       [r.id, number, mode, wanted, JSON.stringify(items), subtotal, fee, subtotal + fee, JSON.stringify(customer), payment, now.date],
     );
+    orderId = ins.rows[0].id;
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK');
@@ -246,6 +249,8 @@ export async function placeOrder(_: SiteFormState, fd: FormData): Promise<SiteFo
   } finally {
     client.release();
   }
+  // Bondrucker: Fehler beim Einreihen darf die Bestellung nicht verhindern.
+  await queueOrder(r.id, orderId, 'new').catch((err) => console.error('Druckauftrag', err));
 
   const eur = (c: number) => formatPrice(c, 'de');
   const list = items.map((i) => `${i.qty} × ${i.number ? i.number + ' ' : ''}${i.name}  ${eur(i.qty * i.price_cents)}`).join('\n');

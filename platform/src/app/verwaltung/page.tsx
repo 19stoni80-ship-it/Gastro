@@ -6,6 +6,7 @@ import { menusBetween } from '@/lib/lunch';
 import AdminHeader from '@/components/admin/AdminHeader';
 import AlertsToggle from '@/components/admin/AlertsToggle';
 import { orderStatus, reservationStatus } from './actions';
+import { reprintOrder } from './drucker/actions';
 
 export const metadata = { title: 'Heute · Verwaltung' };
 
@@ -13,7 +14,7 @@ type Order = {
   id: string; number: number; mode: 'pickup' | 'delivery'; status: string; total_cents: number; payment: string;
   items: { name: string; qty: number; number: string | null; price_cents?: number }[];
   customer: { name: string; phone: string; street?: string; city?: string; note?: string };
-  wanted: string | null; created: string; day: string;
+  wanted: string | null; created: string; day: string; print: string | null;
 };
 type Res = { id: string; status: string; guests: number; name: string; phone: string; note: string; day: string; time: string; today: boolean; tnum: number | null; tseats: number | null; source: string };
 
@@ -26,7 +27,9 @@ const NOTE_IC = 'M4 4h16v12H8l-4 4z';
 const Ic = ({ d }: { d: string }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, '')}`;
 
-function OrderCard({ o }: { o: Order }) {
+const PRINT: Record<string, string> = { queued: 'Bon wartet auf Drucker', sent: 'Bon wird gedruckt', done: 'Bon gedruckt', failed: 'Bon nicht gedruckt' };
+
+function OrderCard({ o, printing }: { o: Order; printing: boolean }) {
   const isNew = o.status === 'new';
   const delivery = o.mode === 'delivery';
   return (
@@ -67,6 +70,13 @@ function OrderCard({ o }: { o: Order }) {
           <input type="hidden" name="id" value={o.id} />
           <button className="a-yes" name="step" value="done">{delivery ? '✓ Geliefert' : '✓ Abgeholt'}</button>
           <button className="a-no" name="step" value="cancel">Stornieren</button>
+        </form>
+      )}
+      {printing && (
+        <form action={reprintOrder} className="a-tk__print">
+          <input type="hidden" name="id" value={o.id} />
+          <span className={o.print === 'failed' ? 'is-bad' : ''}>🖨 {o.print ? PRINT[o.print] ?? o.print : 'noch nicht gedruckt'}</span>
+          <button className="a-small">{o.print ? 'Nochmal drucken' : 'Bon drucken'}</button>
         </form>
       )}
     </article>
@@ -113,12 +123,13 @@ function ResCard({ r }: { r: Res }) {
 export default async function Today() {
   const { restaurant, rid } = await adminContext();
   const lunchP = menusBetween(rid, viennaNow().date, viennaNow().date).then((m) => m[0] ?? null);
-  const [orders, res, done] = await Promise.all([
+  const [orders, res, done, printers] = await Promise.all([
     query<Order>(
       `SELECT id, number, mode, status, total_cents, payment, items, customer,
               to_char(wanted_at AT TIME ZONE 'Europe/Vienna', 'HH24:MI') AS wanted,
               to_char(created_at AT TIME ZONE 'Europe/Vienna', 'HH24:MI') AS created,
-              to_char(created_at AT TIME ZONE 'Europe/Vienna', 'YYYY-MM-DD') AS day
+              to_char(created_at AT TIME ZONE 'Europe/Vienna', 'YYYY-MM-DD') AS day,
+              (SELECT j.status FROM print_jobs j WHERE j.order_id = orders.id ORDER BY j.created_at DESC LIMIT 1) AS print
          FROM orders WHERE restaurant_id = $1 AND (status = 'new' OR (status = 'accepted' AND created_at > now() - interval '18 hours'))
         ORDER BY status = 'new' DESC, coalesce(wanted_at, created_at)`, [rid]),
     query<Res>(
@@ -133,7 +144,9 @@ export default async function Today() {
     query<{ n: number; sum: number }>(
       `SELECT count(*)::int AS n, coalesce(sum(total_cents), 0)::int AS sum FROM orders
         WHERE restaurant_id = $1 AND status = 'done' AND (created_at AT TIME ZONE 'Europe/Vienna')::date = (now() AT TIME ZONE 'Europe/Vienna')::date`, [rid]),
+    query<{ n: number }>('SELECT count(*)::int AS n FROM printers WHERE restaurant_id = $1', [rid]),
   ]);
+  const printing = printers.rows[0].n > 0;
   const lunch = await lunchP;
   const newOrders = orders.rows.filter((o) => o.status === 'new');
   const activeOrders = orders.rows.filter((o) => o.status !== 'new');
@@ -178,8 +191,8 @@ export default async function Today() {
         <div className="a-cols">
           <section className="a-col" aria-labelledby="h-orders">
             <h2 id="h-orders" className="a-sec"><span>Bestellungen</span>{newOrders.length + activeOrders.length > 0 && <span className="a-count">{newOrders.length + activeOrders.length}</span>}</h2>
-            {newOrders.map((o) => <OrderCard key={o.id} o={o} />)}
-            {activeOrders.map((o) => <OrderCard key={o.id} o={o} />)}
+            {newOrders.map((o) => <OrderCard key={o.id} o={o} printing={printing} />)}
+            {activeOrders.map((o) => <OrderCard key={o.id} o={o} printing={printing} />)}
             {newOrders.length + activeOrders.length === 0 && <p className="a-empty"><span aria-hidden="true">✓</span> Keine offenen Bestellungen. Neue erscheinen hier von selbst.</p>}
           </section>
 

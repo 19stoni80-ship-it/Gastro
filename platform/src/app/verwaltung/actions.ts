@@ -7,6 +7,7 @@ import { adminContext } from '@/lib/admin';
 import { one } from '@/lib/db';
 import { sendMail } from '@/lib/mail';
 import { bookTable } from '@/lib/tables';
+import { queueOrder } from '@/lib/printing';
 
 export async function backToPlatform() {
   const s = await getSession();
@@ -30,9 +31,10 @@ export async function orderStatus(fd: FormData) {
   const step = ORDER_STEPS[String(fd.get('step'))];
   if (!step) return;
   const minutes = Number(fd.get('minutes')) || null;
-  const o = await one<{ number: number; mode: string; customer: { name: string; email: string; lang?: string } }>(
-    `UPDATE orders SET status = $3 WHERE id = $1 AND restaurant_id = $2 AND status = ANY($4) RETURNING number, mode, customer`,
+  const o = await one<{ id: string; number: number; mode: string; customer: { name: string; email: string; lang?: string } }>(
+    `UPDATE orders SET status = $3 WHERE id = $1 AND restaurant_id = $2 AND status = ANY($4) RETURNING id, number, mode, customer`,
     [id(fd), rid, step.to, step.from]);
+  if (o && step.to === 'accepted') await queueOrder(rid, o.id, 'accepted').catch((err) => console.error('Druckauftrag', err));
   if (o && step.to !== 'done') {
     const en = o.customer.lang === 'en';
     const accepted = step.to === 'accepted';
